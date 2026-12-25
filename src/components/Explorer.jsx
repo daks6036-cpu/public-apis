@@ -5,6 +5,7 @@ import Link from 'next/link'
 import ApiCard from './ApiCard'
 import ApiModal from './ApiModal'
 import { tokenize, matchesEntryQuery, scoreSearchEntry } from '@/lib/match'
+import { ACCESS_CATEGORIES, matchesAccess } from '@/lib/access'
 
 const PAGE_SIZE = 48
 
@@ -32,6 +33,7 @@ export default function Explorer({ initial = {}, categories = [] }) {
   const [q, setQ] = useState(initial.q || '')
   const [category, setCategory] = useState(initial.category || '')
   const [auth, setAuth] = useState(initial.auth || '')
+  const [access, setAccess] = useState(initial.access || '')
   const [kind, setKind] = useState(initial.kind || '')
   const [httpsOnly, setHttpsOnly] = useState(initial.https === '1')
   const [corsOnly, setCorsOnly] = useState(initial.cors === '1')
@@ -72,6 +74,7 @@ export default function Explorer({ initial = {}, categories = [] }) {
       if (category && e.category !== category) return false
       if (kind && e.kind !== kind) return false
       if (auth && e.authType !== auth) return false
+      if (!matchesAccess(e, access)) return false
       if (httpsOnly && !e.https) return false
       if (corsOnly && e.cors !== 'yes') return false
       if (!matchesEntryQuery(e, tokens)) return false
@@ -97,7 +100,7 @@ export default function Explorer({ initial = {}, categories = [] }) {
       )
     }
     return matched
-  }, [all, tokens, q, category, auth, kind, httpsOnly, corsOnly, sort])
+  }, [all, tokens, q, category, auth, access, kind, httpsOnly, corsOnly, sort])
 
   const resetPage = useCallback(() => setShown(PAGE_SIZE), [])
 
@@ -106,12 +109,13 @@ export default function Explorer({ initial = {}, categories = [] }) {
     resetPage()
   }
 
-  const hasFilters = Boolean(q || category || auth || kind || httpsOnly || corsOnly)
+  const hasFilters = Boolean(q || category || auth || access || kind || httpsOnly || corsOnly)
 
   const clearAll = () => {
     setQ('')
     setCategory('')
     setAuth('')
+    setAccess('')
     setKind('')
     setHttpsOnly(false)
     setCorsOnly(false)
@@ -128,7 +132,7 @@ export default function Explorer({ initial = {}, categories = [] }) {
         </h1>
         <p className="sub">
           {data
-            ? `${data.stats.apis.toLocaleString()} APIs · ${data.stats.mcp} MCP servers · ${data.stats.categories} categories — every one of them free to take.`
+            ? `${data.stats.apis.toLocaleString()} APIs · ${data.stats.mcp} MCP servers · ${data.stats.categories} categories — browse the full index without an account.`
             : 'Loading the full public-apis dataset…'}
         </p>
       </div>
@@ -173,6 +177,22 @@ export default function Explorer({ initial = {}, categories = [] }) {
             <option value="name">Sort: Name A–Z</option>
             <option value="category">Sort: Category</option>
           </select>
+        </div>
+
+        <div className="filters-row access-filter-row" aria-label="Access categories">
+          <span className="filter-label">Access</span>
+          {ACCESS_CATEGORIES.map((category) => (
+            <button
+              key={category.id}
+              type="button"
+              className={`chip chip-access-${category.id}${access === category.id ? ' active' : ''}`}
+              onClick={() => onFilter(setAccess)(access === category.id ? '' : category.id)}
+              aria-pressed={access === category.id}
+              title={category.description}
+            >
+              {category.shortLabel}
+            </button>
+          ))}
         </div>
 
         <div className="filters-row">
@@ -309,6 +329,9 @@ export default function Explorer({ initial = {}, categories = [] }) {
         <span className="count">
           Need a key-free option?{' '}
           <Link href="/search?auth=none">Browse the 1,300+ APIs with no key</Link>
+        </span>
+        <span className="count">
+          Paid / billing mentions? <Link href="/search?access=billing">Browse the billing catalog</Link>
         </span>
         <span className="count">
           Data ported from{' '}

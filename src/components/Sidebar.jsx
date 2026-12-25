@@ -18,7 +18,7 @@ const GROUPS = [
   {
     label: 'Resources',
     links: [
-      { href: '/pricing', label: 'Free & pricing' },
+      { href: '/pricing', label: 'Access & pricing' },
       { href: '/docs', label: 'Documentation' },
     ],
   },

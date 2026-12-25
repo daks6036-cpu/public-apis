@@ -11,6 +11,7 @@ const PARAMS = [
   ['q', 'text ≤120 chars', 'Free-text query. Matched per token with substring, stem and typo tolerance.'],
   ['category', 'category name', 'Exact category filter, e.g. category=Weather.'],
   ['auth', 'none · apiKey · oauth · other · userAgent', 'Authentication requirement filter.'],
+  ['access', 'none · credential · apiKey · oauth · other · userAgent · free · billing', 'Access catalog filter. Billing/free labels are indexed text signals, not verified prices.'],
   ['kind', 'api · mcp', 'Restrict to regular APIs or MCP servers.'],
   ['https', '1', 'Only entries verified as HTTPS.'],
   ['cors', '1', 'Only entries with confirmed CORS support (“yes”).'],
@@ -29,8 +30,9 @@ export default function DocsPage() {
         </h1>
         <p className="lead">
           The site is a directory — search runs in your browser over the full index, and the
-          same data is available as a JSON API. Create a unique smartoai.apis key for your
-          account when you need authenticated API access.
+          same data is available as a JSON API. Browse public access catalogs without signing
+          in, or create a unique smartoai.apis key for your account when you need authenticated
+          API access.
         </p>
       </div>
 

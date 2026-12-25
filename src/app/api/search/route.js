@@ -3,6 +3,7 @@ import { getDirectory } from '@/lib/data'
 import { sanitizeQuery, clampInt, rateLimit, clientKey } from '@/lib/security'
 import { tokenize, matchesEntryQuery, rankSearchResults } from '@/lib/match'
 import { verifyApiKey, apiKeyError } from '@/lib/api-keys'
+import { ACCESS_IDS, matchesAccess } from '@/lib/access'
 
 export const dynamic = 'force-dynamic'
 
@@ -10,7 +11,7 @@ const ALLOWED_AUTH = new Set(['none', 'apiKey', 'oauth', 'other', 'userAgent'])
 const ALLOWED_KIND = new Set(['api', 'mcp'])
 
 /**
- * GET /api/search?q=&category=&auth=&kind=&https=&cors=&limit=
+ * GET /api/search?q=&category=&auth=&access=&kind=&https=&cors=&limit=
  *
  * Public directory search remains available without an account. If a
  * smartoai.apis key is supplied, it is verified and its non-sensitive metadata
@@ -52,6 +53,7 @@ export async function GET(request) {
   const q = sanitizeQuery(searchParams.get('q')).toLowerCase()
   const category = sanitizeQuery(searchParams.get('category')).slice(0, 80)
   const auth = sanitizeQuery(searchParams.get('auth'))
+  const access = sanitizeQuery(searchParams.get('access'))
   const kind = sanitizeQuery(searchParams.get('kind'))
   const httpsOnly = searchParams.get('https') === '1'
   const corsOnly = searchParams.get('cors') === '1'
@@ -60,6 +62,12 @@ export async function GET(request) {
   if (auth && !ALLOWED_AUTH.has(auth)) {
     return NextResponse.json(
       { error: 'Invalid "auth" filter. Use: none, apiKey, oauth, other, userAgent.' },
+      { status: 400 }
+    )
+  }
+  if (access && !ACCESS_IDS.has(access)) {
+    return NextResponse.json(
+      { error: 'Invalid "access" filter. Use: none, credential, apiKey, oauth, other, userAgent, free or billing.' },
       { status: 400 }
     )
   }
@@ -76,6 +84,7 @@ export async function GET(request) {
   const filtered = pool.filter((entry) => {
     if (category && entry.category !== category) return false
     if (auth && entry.authType !== auth) return false
+    if (!matchesAccess(entry, access)) return false
     if (httpsOnly && !entry.https) return false
     if (corsOnly && entry.cors !== 'yes') return false
     return matchesEntryQuery(entry, tokens)
@@ -98,6 +107,7 @@ export async function GET(request) {
   return NextResponse.json(
     {
       query: q,
+      access: access || null,
       count: results.length,
       matched: ranked.length,
       truncated: ranked.length > limit,

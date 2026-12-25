@@ -1,17 +1,19 @@
 import { Suspense } from 'react'
 import Explorer from '@/components/Explorer'
 import { getDirectory } from '@/lib/data'
+import { ACCESS_IDS } from '@/lib/access'
 
 export const metadata = {
   title: 'Search APIs',
   description:
-    'Search and filter the full public-apis directory — public APIs and MCP servers. Filter by auth, HTTPS, CORS and category, then create your own smartoai.apis key.',
+    'Search the full public-apis directory without signing in. Filter by access category, auth, HTTPS, CORS and category, then create your own smartoai.apis key.',
 }
 
 const parseInitial = (sp = {}) => ({
   q: typeof sp.q === 'string' ? sp.q.slice(0, 120) : '',
   category: typeof sp.category === 'string' ? sp.category.slice(0, 80) : '',
   auth: ['none', 'apiKey', 'oauth'].includes(sp.auth) ? sp.auth : '',
+  access: ACCESS_IDS.has(sp.access) ? sp.access : '',
   kind: ['api', 'mcp'].includes(sp.kind) ? sp.kind : '',
   https: sp.https === '1' ? '1' : '',
   cors: sp.cors === '1' ? '1' : '',

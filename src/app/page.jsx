@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import { getDirectory } from '@/lib/data'
+import { ACCESS_CATEGORIES, getAccessCounts } from '@/lib/access'
 import HeroSearch from '@/components/HeroSearch'
+import HeroVisual from '@/components/HeroVisual'
 
 export const dynamic = 'force-static'
 
@@ -14,10 +16,10 @@ const HOW = [
   },
   {
     n: '02',
-    title: 'Compare',
-    body: 'Key-free endpoints, API-key tiers and OAuth services are labelled up front, with free-tier mentions pulled from official descriptions.',
+    title: 'Compare access',
+    body: 'Key-free endpoints, credential-required services and explicit free or billing mentions are labelled up front.',
     href: '/pricing',
-    cta: 'See free & pricing',
+    cta: 'Explore access categories',
   },
   {
     n: '03',
@@ -55,52 +57,82 @@ const WHY = [
 ]
 
 export default function HomePage() {
-  const { stats, categories } = getDirectory()
+  const { stats, categories, apis } = getDirectory()
+  const accessCounts = getAccessCounts(apis)
   const topCategories = [...categories].sort((a, b) => b.count - a.count).slice(0, 12)
 
   return (
     <>
       <section className="hero">
+        <div className="container hero-layout">
+          <div className="hero-copy">
+            <span className="hero-badge">
+              <span className="pulse" />
+              {stats.apis.toLocaleString()} APIs · {stats.mcp} MCP servers · MIT licensed
+            </span>
+            <h1>
+              Find your API.
+              <br />
+              <span className="grad-text">Get your own key.</span>
+            </h1>
+            <p className="lead">
+              Browse paid and key-required services without signing in, then create a unique
+              smartoai.apis key for your account. No shared credentials, no third-party key gallery.
+            </p>
+
+            <HeroSearch />
+
+            <div className="hero-legend" aria-label="How every listing is labelled">
+              <span className="legend-label">Every listing labelled:</span>
+              <span className="badge badge-none">✓ No key needed</span>
+              <span className="badge badge-apiKey">API key</span>
+              <span className="badge badge-oauth">OAuth</span>
+              <span className="badge badge-other">Other</span>
+            </div>
+
+            <div className="hero-actions">
+              <Link href="/signin" className="btn btn-dark">Sign in</Link>
+              <Link href="/search" className="btn btn-primary">Browse the directory →</Link>
+              <Link href="/search?access=credential" className="btn btn-ghost">Key-required services</Link>
+              <Link href="/providers" className="btn btn-ghost">My API keys</Link>
+            </div>
+
+            <div className="hero-stats">
+              <div className="stat"><b>{stats.apis.toLocaleString()}</b><span>Public APIs</span></div>
+              <div className="stat"><b>{accessCounts.credential.toLocaleString()}</b><span>Credential required</span></div>
+              <div className="stat"><b>{accessCounts.none.toLocaleString()}</b><span>Key-free</span></div>
+              <div className="stat"><b>{stats.categories}</b><span>Categories</span></div>
+            </div>
+          </div>
+          <HeroVisual count={stats.apis} />
+        </div>
+      </section>
+
+      <section className="section tint-blue access-section">
         <div className="container">
-          <span className="hero-badge">
-            <span className="pulse" />
-            {stats.apis.toLocaleString()} APIs · {stats.mcp} MCP servers · MIT licensed
-          </span>
-          <h1>
-            Find your API.
-            <br />
-            <span className="grad-text">Get your own key.</span>
-          </h1>
-          <p className="lead">
-            Search the complete public API and MCP directory, then create a unique
-            smartoai.apis key for your account. No shared keys, no third-party key gallery.
-          </p>
-
-          <HeroSearch />
-
-          <div className="hero-legend" aria-label="How every listing is labelled">
-            <span className="legend-label">Every listing labelled:</span>
-            <span className="badge badge-none">✓ No key needed</span>
-            <span className="badge badge-apiKey">API key</span>
-            <span className="badge badge-oauth">OAuth</span>
-            <span className="badge badge-other">Other</span>
+          <div className="section-head" data-reveal>
+            <div>
+              <span className="eyebrow">Access catalog</span>
+              <h2>More ways to connect</h2>
+              <p>Browse key-free, credential-required, OAuth and explicitly billing-related entries without an account.</p>
+            </div>
+            <Link href="/pricing" className="section-link">All access categories →</Link>
           </div>
-
-          <div className="hero-actions">
-            <Link href="/signin" className="btn btn-dark">Sign in</Link>
-            <Link href="/search" className="btn btn-primary">Browse the directory →</Link>
-            <Link href="/search?auth=none" className="btn btn-ghost">
-              {stats.free.toLocaleString()} APIs with no key
-            </Link>
-            <Link href="/providers" className="btn btn-ghost">My API keys</Link>
+          <div className="access-grid" data-reveal>
+            {ACCESS_CATEGORIES.map((category, index) => (
+              <Link
+                key={category.id}
+                href={`/search?access=${category.id}`}
+                className={`access-card ${category.tone}`}
+                style={{ '--access-i': index }}
+              >
+                <span className="access-card-top"><span>{category.shortLabel}</span><span className="access-count">{accessCounts[category.id].toLocaleString()}</span></span>
+                <span className="access-card-description">{category.description}</span>
+                <span className="access-card-link">Browse entries <span aria-hidden="true">→</span></span>
+              </Link>
+            ))}
           </div>
-
-          <div className="hero-stats">
-            <div className="stat"><b>{stats.apis.toLocaleString()}</b><span>Public APIs</span></div>
-            <div className="stat"><b>{stats.mcp}</b><span>MCP servers</span></div>
-            <div className="stat"><b>{stats.free.toLocaleString()}</b><span>Key-free</span></div>
-            <div className="stat"><b>{stats.categories}</b><span>Categories</span></div>
-          </div>
+          <p className="catalog-note">Billing and free labels are text signals from indexed descriptions, not verified prices or plans.</p>
         </div>
       </section>
 

@@ -37,6 +37,7 @@ export default function Shell({ children, footer, stats }) {
   return (
     <>
       <Spectrum />
+      <div className="scroll-progress" aria-hidden="true" />
       <Header navOpen={navOpen} onToggleNav={() => setNavOpen((v) => !v)} />
       <Sidebar
         open={navOpen}
@@ -52,7 +53,7 @@ export default function Shell({ children, footer, stats }) {
         />
       )}
       <div className="shell-main">
-        <main>{children}</main>
+        <main className="page-content" data-page={pathname}>{children}</main>
         {footer}
       </div>
     </>

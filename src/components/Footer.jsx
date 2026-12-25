@@ -27,7 +27,7 @@ export default function Footer() {
             <Link href="/categories">Browse categories</Link>
             <Link href="/mcp">MCP servers</Link>
             <Link href="/search?auth=none">Key-free APIs</Link>
-            <Link href="/pricing">Free &amp; pricing</Link>
+            <Link href="/pricing">Access &amp; pricing</Link>
           </div>
           <div className="footer-col">
             <h4>Project</h4>
