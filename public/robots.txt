@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# smartoai.apis — public API directory (MIT licensed)
+# Foundation: https://github.com/daks6036-cpu/public-apis

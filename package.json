@@ -1,0 +1,23 @@
+{
+  "name": "smartoai-apis",
+  "version": "1.0.0",
+  "private": true,
+  "description": "smartoai.apis — a searchable public API directory with unique per-user API keys.",
+  "license": "MIT",
+  "engines": { "node": ">=18.18.0" },
+  "scripts": {
+    "data": "node scripts/build-data.mjs",
+    "predev": "node scripts/build-data.mjs",
+    "dev": "next dev -H 0.0.0.0",
+    "prebuild": "node scripts/build-data.mjs",
+    "build": "next build",
+    "start": "next start -H 0.0.0.0"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
+    "next": "^16.5.3",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": { "@netlify/plugin-nextjs": "^5.11.0" }
+}

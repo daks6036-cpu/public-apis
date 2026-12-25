@@ -104,6 +104,9 @@ celerybeat.pid
 
 # Environments
 .env
+.env.local
+.env.*.local
+!.env.example
 .venv
 env/
 venv/
@@ -128,3 +131,16 @@ dmypy.json
 
 # Pyre type checker
 .pyre/
+# --- smartoai.apis website ---
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# generated directory data (rebuilt by `npm run data`)
+src/data/directory.json
+public/data/
+
+# the Python 'lib/' rule above must NOT swallow the website's library code
+!src/lib/
