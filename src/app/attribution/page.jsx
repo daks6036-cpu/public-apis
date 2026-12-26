@@ -37,7 +37,7 @@ export default function AttributionPage() {
       <div className="prose">
         <div className="callout" data-reveal>
           <span className="icon">§</span>
-          <p><b>This project was built on the foundation of the public-apis repository.</b> The foundation directory — every category, API entry, description, auth type, HTTPS/CORS flag and MCP server listing — is a port of that repository&apos;s README. A reviewed key-free supplement adds official provider links and anonymous-access notes; no credentials are included.</p>
+          <p><b>This project was built on the foundation of the public-apis repository.</b> The foundation directory — every category, API entry, description, auth type, HTTPS/CORS flag and MCP server listing — is a port of that repository&apos;s README. Reviewed key-free and external-provider supplements add official documentation links, access notes and ownership labels; no external credentials are included.</p>
         </div>
 
         <h2>The foundation repository</h2>
@@ -46,6 +46,7 @@ export default function AttributionPage() {
           <li><b>Project:</b> public-apis — a community-curated list of APIs for building products and prototypes.</li>
           <li><b>Used here:</b> the complete dataset from <code>README.md</code>, parsed at build time by <code>scripts/build-data.mjs</code>.</li>
           <li><b>Key-free supplement:</b> source-controlled entries in <code>src/data/keyfree-supplement.json</code>, with official provider documentation links and explicit anonymous-access caveats.</li>
+          <li><b>External-provider supplement:</b> source-controlled entries in <code>src/data/external-providers.json</code>, with official documentation and key-dashboard links. These listings are tagged “external provider”; smartoai.apis does not host or distribute their credentials.</li>
           <li><b>Upstream:</b> this repository is itself a fork of the <a href="https://github.com/public-apis/public-apis" target="_blank" rel="noopener noreferrer">public-apis/public-apis</a> project. Supplement candidates were checked against the pinned upstream <a href="https://github.com/public-apis/public-apis/blob/3a41692979ac7ae6ea283265f237d3e13df79bff/README.md" target="_blank" rel="noopener noreferrer">README snapshot</a>.</li>
           <li><b>License:</b> MIT — reproduced in full below.</li>
         </ul>

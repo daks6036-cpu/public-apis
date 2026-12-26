@@ -11,6 +11,8 @@ const PHRASES = [
   { tokens: ['no', 'key'], variants: ['no key', 'key free'] },
   { tokens: ['api', 'key'], tokensLabel: 'api key', variants: ['api key', 'apikey'] },
   { tokens: ['mcp', 'server'], variants: ['mcp server', 'mcp servers'] },
+  { tokens: ['own', 'key'], variants: ['own key', 'own-key', 'bring your own key', 'byok'] },
+  { tokens: ['external', 'provider'], variants: ['external provider', 'external-provider'] },
 ]
 
 export function normalizeSearchText(value) {
@@ -139,6 +141,10 @@ export function searchHaystack(entry) {
     entry.auth,
     authLabels[entry.authType],
     entry.kind === 'mcp' ? 'mcp server' : 'api',
+    entry.providerType === 'external' ? 'external provider third-party provider' : '',
+    entry.keyOwnership === 'user' ? 'own key bring your own key byok user key' : '',
+    entry.keyOwnership === 'browser-user-pays' ? 'browser user-pays own server token' : '',
+    entry.keyOwnership === 'none' ? 'no provider key anonymous' : '',
     ...(entry.tags || []),
   ].filter(Boolean).join(' '))
 }
@@ -150,6 +156,8 @@ export function matchesEntryQuery(entry, tokens) {
     if (phrase.tokens[0] === 'no' && entry.authType !== 'none') return false
     if (phrase.tokens[0] === 'api' && entry.authType !== 'apiKey') return false
     if (phrase.tokens[0] === 'mcp' && entry.kind !== 'mcp') return false
+    if (phrase.tokens[0] === 'own' && entry.keyOwnership !== 'user') return false
+    if (phrase.tokens[0] === 'external' && entry.providerType !== 'external') return false
   }
   return matchesQuery(searchHaystack(entry), tokens)
 }
@@ -187,6 +195,8 @@ export function scoreSearchEntry(entry, tokens, query = '') {
     if (item.tokens[0] === 'no') score += entry.authType === 'none' ? 100 : 45
     if (item.tokens[0] === 'api') score += entry.authType === 'apiKey' ? 90 : 35
     if (item.tokens[0] === 'mcp') score += entry.kind === 'mcp' ? 90 : 30
+    if (item.tokens[0] === 'own') score += entry.keyOwnership === 'user' ? 100 : 0
+    if (item.tokens[0] === 'external') score += entry.providerType === 'external' ? 100 : 0
   }
 
   for (const token of remaining) {

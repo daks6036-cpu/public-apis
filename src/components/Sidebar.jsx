@@ -10,6 +10,7 @@ const GROUPS = [
     label: 'Directory',
     links: [
       { href: '/search', label: 'Browse APIs' },
+      { href: '/search?provider=external', label: 'External providers' },
       { href: '/providers', label: 'My API keys' },
       { href: '/categories', label: 'Categories' },
       { href: '/mcp', label: 'MCP servers' },

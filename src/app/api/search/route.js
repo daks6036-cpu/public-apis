@@ -4,6 +4,7 @@ import { sanitizeQuery, clampInt, rateLimit, clientKey } from '@/lib/security'
 import { tokenize, matchesEntryQuery, rankSearchResults } from '@/lib/match'
 import { verifyApiKey, apiKeyError } from '@/lib/api-keys'
 import { ACCESS_IDS, matchesAccess } from '@/lib/access'
+import { PROVIDER_IDS, matchesProvider } from '@/lib/providers'
 
 export const dynamic = 'force-dynamic'
 
@@ -11,7 +12,7 @@ const ALLOWED_AUTH = new Set(['none', 'apiKey', 'oauth', 'other', 'userAgent'])
 const ALLOWED_KIND = new Set(['api', 'mcp'])
 
 /**
- * GET /api/search?q=&category=&auth=&access=&kind=&https=&cors=&limit=
+ * GET /api/search?q=&category=&auth=&access=&kind=&provider=&https=&cors=&limit=
  *
  * Public directory search remains available without an account. If a
  * smartoai.apis key is supplied, it is verified and its non-sensitive metadata
@@ -55,6 +56,7 @@ export async function GET(request) {
   const auth = sanitizeQuery(searchParams.get('auth'))
   const access = sanitizeQuery(searchParams.get('access'))
   const kind = sanitizeQuery(searchParams.get('kind'))
+  const provider = sanitizeQuery(searchParams.get('provider'))
   const httpsOnly = searchParams.get('https') === '1'
   const corsOnly = searchParams.get('cors') === '1'
   const limit = clampInt(searchParams.get('limit'), { min: 1, max: 100, fallback: 25 })
@@ -77,6 +79,12 @@ export async function GET(request) {
       { status: 400 }
     )
   }
+  if (provider && !PROVIDER_IDS.has(provider)) {
+    return NextResponse.json(
+      { error: 'Invalid "provider" filter. Use: external or own-key.' },
+      { status: 400 }
+    )
+  }
 
   const { apis, mcp, categories, stats } = getDirectory()
   const pool = kind === 'mcp' ? mcp : kind === 'api' ? apis : [...apis, ...mcp]
@@ -84,6 +92,7 @@ export async function GET(request) {
   const filtered = pool.filter((entry) => {
     if (category && entry.category !== category) return false
     if (auth && entry.authType !== auth) return false
+    if (!matchesProvider(entry, provider)) return false
     if (!matchesAccess(entry, access)) return false
     if (httpsOnly && !entry.https) return false
     if (corsOnly && entry.cors !== 'yes') return false
@@ -101,6 +110,12 @@ export async function GET(request) {
     https: entry.https ?? null,
     cors: entry.cors ?? null,
     kind: entry.kind,
+    providerType: entry.providerType || 'directory',
+    keyOwnership: entry.keyOwnership || null,
+    documentationUrl: entry.documentationUrl || entry.url,
+    keyDashboardUrl: entry.keyDashboardUrl || null,
+    externalNote: entry.externalNote || null,
+    ...(entry.scriptUrl ? { scriptUrl: entry.scriptUrl } : {}),
     ...(entry.kind === 'mcp' ? { transport: entry.transport } : {}),
   }))
 
@@ -108,6 +123,7 @@ export async function GET(request) {
     {
       query: q,
       access: access || null,
+      provider: provider || null,
       count: results.length,
       matched: ranked.length,
       truncated: ranked.length > limit,

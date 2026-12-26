@@ -90,7 +90,10 @@ export default function QuickFind({ entries, onClose, onSelect }) {
             >
               <span>
                 <b>{entry.name}</b>
-                <small>{entry.category || (entry.kind === 'mcp' ? 'MCP Servers' : 'API')}</small>
+                <small>
+                  {entry.providerType === 'external' ? 'External provider · ' : ''}
+                  {entry.category || (entry.kind === 'mcp' ? 'MCP Servers' : 'API')}
+                </small>
               </span>
               <span className="quick-find-result-type">{entry.kind === 'mcp' ? 'MCP' : 'API'}</span>
             </button>

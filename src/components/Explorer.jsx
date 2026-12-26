@@ -10,6 +10,7 @@ import ComparisonView from './ComparisonView'
 import { tokenize, matchesEntryQuery, scoreSearchEntry } from '@/lib/match'
 import { ACCESS_CATEGORIES, matchesAccess } from '@/lib/access'
 import { parseSearchState, serializeSearchState } from '@/lib/search-state'
+import { PROVIDER_FILTERS, matchesProvider } from '@/lib/providers'
 
 const PAGE_SIZE = 48
 
@@ -55,6 +56,7 @@ export default function Explorer({ initial = {}, categories = [] }) {
   const [auth, setAuth] = useState(initial.auth || '')
   const [access, setAccess] = useState(initial.access || '')
   const [kind, setKind] = useState(initial.kind || '')
+  const [provider, setProvider] = useState(initial.provider || '')
   const [httpsOnly, setHttpsOnly] = useState(initial.https === '1')
   const [corsOnly, setCorsOnly] = useState(initial.cors === '1')
   const [sort, setSort] = useState(initial.sort || 'relevance')
@@ -92,21 +94,21 @@ export default function Explorer({ initial = {}, categories = [] }) {
   // Keep the address bar shareable without triggering a server render on every keystroke.
   // Typing replaces the current entry; discrete filter changes create a Back entry.
   useEffect(() => {
-    const query = serializeSearchState({ q, category, auth, access, kind, httpsOnly, corsOnly, sort }).toString()
+    const query = serializeSearchState({ q, category, auth, access, kind, provider, httpsOnly, corsOnly, sort }).toString()
     const next = `${pathname}${query ? `?${query}` : ''}`
     const current = `${window.location.pathname}${window.location.search}`
-    const snapshot = { q, category, auth, access, kind, httpsOnly, corsOnly, sort, pathname }
+    const snapshot = { q, category, auth, access, kind, provider, httpsOnly, corsOnly, sort, pathname }
     const previous = historySnapshot.current
     historySnapshot.current = snapshot
     if (next === current) return
 
     const onlyQueryChanged = previous && previous.q !== q &&
       previous.category === category && previous.auth === auth && previous.access === access &&
-      previous.kind === kind && previous.httpsOnly === httpsOnly && previous.corsOnly === corsOnly &&
+      previous.kind === kind && previous.provider === provider && previous.httpsOnly === httpsOnly && previous.corsOnly === corsOnly &&
       previous.sort === sort && previous.pathname === pathname
     const method = onlyQueryChanged || !previous || previous.pathname !== pathname ? 'replaceState' : 'pushState'
     window.history[method](window.history.state, '', next)
-  }, [q, category, auth, access, kind, httpsOnly, corsOnly, sort, pathname])
+  }, [q, category, auth, access, kind, provider, httpsOnly, corsOnly, sort, pathname])
 
   // Browser back/forward restores the same filters instead of resetting them.
   useEffect(() => {
@@ -117,6 +119,7 @@ export default function Explorer({ initial = {}, categories = [] }) {
       setAuth(next.auth)
       setAccess(next.access)
       setKind(next.kind)
+      setProvider(next.provider)
       setHttpsOnly(next.https === '1')
       setCorsOnly(next.cors === '1')
       setSort(next.sort)
@@ -158,6 +161,7 @@ export default function Explorer({ initial = {}, categories = [] }) {
       if (category && e.category !== category) return false
       if (kind && e.kind !== kind) return false
       if (auth && e.authType !== auth) return false
+      if (!matchesProvider(e, provider)) return false
       if (!matchesAccess(e, access)) return false
       if (httpsOnly && !e.https) return false
       if (corsOnly && e.cors !== 'yes') return false
@@ -184,7 +188,7 @@ export default function Explorer({ initial = {}, categories = [] }) {
       )
     }
     return matched
-  }, [all, tokens, q, category, auth, access, kind, httpsOnly, corsOnly, sort])
+  }, [all, tokens, q, category, auth, access, kind, provider, httpsOnly, corsOnly, sort])
 
   const resetPage = useCallback(() => setShown(PAGE_SIZE), [])
 
@@ -193,7 +197,7 @@ export default function Explorer({ initial = {}, categories = [] }) {
     resetPage()
   }
 
-  const hasFilters = Boolean(q || category || auth || access || kind || httpsOnly || corsOnly || sort !== 'relevance')
+  const hasFilters = Boolean(q || category || auth || access || kind || provider || httpsOnly || corsOnly || sort !== 'relevance')
 
   const clearAll = () => {
     setQ('')
@@ -201,6 +205,7 @@ export default function Explorer({ initial = {}, categories = [] }) {
     setAuth('')
     setAccess('')
     setKind('')
+    setProvider('')
     setHttpsOnly(false)
     setCorsOnly(false)
     setSort('relevance')
@@ -210,7 +215,7 @@ export default function Explorer({ initial = {}, categories = [] }) {
   const visible = results.slice(0, shown)
 
   const copySearchLink = async () => {
-    const query = serializeSearchState({ q, category, auth, access, kind, httpsOnly, corsOnly, sort }).toString()
+    const query = serializeSearchState({ q, category, auth, access, kind, provider, httpsOnly, corsOnly, sort }).toString()
     const url = `${window.location.origin}${pathname}${query ? `?${query}` : ''}`
     try {
       await copyText(url)
@@ -337,6 +342,21 @@ export default function Explorer({ initial = {}, categories = [] }) {
               title={category.description}
             >
               {category.shortLabel}
+            </button>
+          ))}
+        </div>
+
+        <div className="filters-row provider-filter-row" aria-label="Provider filters">
+          <span className="filter-label">Provider</span>
+          {PROVIDER_FILTERS.map((filter) => (
+            <button
+              key={filter.id || 'any'}
+              type="button"
+              className={`chip${provider === filter.id ? ' active chip-provider' : ''}`}
+              onClick={() => onFilter(setProvider)(provider === filter.id ? '' : filter.id)}
+              aria-pressed={provider === filter.id}
+            >
+              {filter.label}
             </button>
           ))}
         </div>
@@ -531,7 +551,10 @@ export default function Explorer({ initial = {}, categories = [] }) {
       <div className="results-bar" style={{ marginTop: 34 }}>
         <span className="count">
           Need a key-free option?{' '}
-          <Link href="/search?auth=none">Browse the 1,300+ APIs with no key</Link>
+          <Link href="/search?auth=none">Browse the key-free APIs</Link>
+        </span>
+        <span className="count">
+          Looking for a provider? <Link href="/search?provider=external">Browse external providers</Link>
         </span>
         <span className="count">
           Paid / billing mentions? <Link href="/search?access=billing">Browse the billing catalog</Link>

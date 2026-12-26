@@ -13,6 +13,7 @@ const PARAMS = [
   ['auth', 'none · apiKey · oauth · other · userAgent', 'Authentication requirement filter.'],
   ['access', 'none · credential · apiKey · oauth · other · userAgent · free · billing', 'Access catalog filter. Billing/free labels are indexed text signals, not verified prices.'],
   ['kind', 'api · mcp', 'Restrict to regular APIs or MCP servers.'],
+  ['provider', 'external · own-key', 'Filter reviewed external providers or entries whose users supply their own provider key.'],
   ['https', '1', 'Only entries verified as HTTPS.'],
   ['cors', '1', 'Only entries with confirmed CORS support (“yes”).'],
   ['limit', '1–100 (default 25)', 'Maximum results returned; `truncated` flags a cut.'],
@@ -60,8 +61,8 @@ export default function DocsPage() {
             <div className="f-icon">02</div>
             <h3>Filters</h3>
             <p>
-              Category, auth type (key-free / API key / OAuth), API vs MCP, HTTPS-only and
-              CORS-only. Filters combine — clearing one never resets the others.
+              Category, auth type (key-free / API key / OAuth), API vs MCP, external provider,
+              own-key ownership, HTTPS-only and CORS-only. Filters combine — clearing one never resets the others.
             </p>
           </div>
           <div className="feature">
@@ -125,7 +126,7 @@ export default function DocsPage() {
   "query": "weather",
   "count": 5,
   "truncated": true,
-  "total": 2788,
+  "total": ${stats.apis + stats.mcp},
   "results": [ { "name": "…", "authType": "none", "https": true, … } ],
   "meta": { "stats": { … }, "categories": 51 }
 }`}</pre>
@@ -160,7 +161,7 @@ export default function DocsPage() {
             <div className="f-icon">08</div>
             <h3>Scope</h3>
             <p>
-              The API covers the ported README directory: {stats.apis.toLocaleString()} APIs and{' '}
+              The API covers the ported README directory and reviewed supplements: {stats.apis.toLocaleString()} APIs and{' '}
               {stats.mcp} MCP servers. Your private key management lives on
               <Link href="/providers"> My API keys</Link>.
             </p>
@@ -183,8 +184,8 @@ export default function DocsPage() {
             <div className="f-icon">01</div>
             <h3>Sources</h3>
             <p>
-              The public-apis repository (MIT) for {stats.apis.toLocaleString()} APIs and MCP
-              servers. The external provider/tool gallery has been removed.
+              The public-apis repository (MIT), plus reviewed key-free and external-provider supplements.
+              The former external provider/tool gallery remains removed; these are official documentation links, not a key gallery or web search.
             </p>
           </div>
           <div className="feature">

@@ -1,0 +1,265 @@
+{
+  "source": {
+    "review": "Entries were individually checked against official provider documentation, live anonymous API endpoints and, where available, the provider's public key dashboard or sign-in page. No credentials, shared keys, model specifications, prices or context-window claims are included. Documentation fetches do not claim browser CORS compatibility or live credentialed API access.",
+    "attribution": "Provider names, documentation and trademarks remain the property of their respective owners. smartoai.apis provides independent directory links and does not imply provider endorsement."
+  },
+  "existing": [
+    {
+      "name": "OpenRouter",
+      "keyOwnership": "user",
+      "keyDashboardUrl": "https://openrouter.ai/keys",
+      "documentationUrl": "https://openrouter.ai/docs/quickstart",
+      "description": "OpenRouter API for accessing AI models through one endpoint, with SDK and agent integrations."
+    },
+    {
+      "name": "Together AI",
+      "keyOwnership": "user",
+      "keyDashboardUrl": "https://api.together.ai/settings/projects/~current/api-keys",
+      "documentationUrl": "https://docs.together.ai/docs/quickstart",
+      "description": "Together AI inference API for chat completions and serverless models, using your project API key."
+    },
+    {
+      "name": "Mistral AI",
+      "keyOwnership": "user",
+      "keyDashboardUrl": "https://console.mistral.ai/",
+      "documentationUrl": "https://docs.mistral.ai/api/",
+      "description": "Mistral API for chat completions, embeddings, agents, audio, files and other documented endpoints."
+    },
+    {
+      "name": "Groq",
+      "keyOwnership": "user",
+      "keyDashboardUrl": "https://console.groq.com/keys",
+      "documentationUrl": "https://console.groq.com/docs/quickstart",
+      "description": "Groq API for chat completions and SDK integrations, using an API key from the Groq console."
+    },
+    {
+      "name": "Hugging Face",
+      "keyOwnership": "user",
+      "keyDashboardUrl": "https://huggingface.co/settings/tokens",
+      "documentationUrl": "https://huggingface.co/docs/inference-providers/index",
+      "description": "Inference Providers for text, image, video and audio models, authenticated with a Hugging Face token."
+    },
+    {
+      "name": "Replicate",
+      "keyOwnership": "user",
+      "keyDashboardUrl": "https://replicate.com/account/api-tokens",
+      "documentationUrl": "https://replicate.com/docs/reference/http",
+      "description": "HTTP API for model search, predictions, deployments and trainings, authenticated with a Replicate API token."
+    },
+    {
+      "name": "Cohere",
+      "keyOwnership": "user",
+      "keyDashboardUrl": "https://dashboard.cohere.com/api-keys",
+      "documentationUrl": "https://docs.cohere.com/reference/about",
+      "description": "Cohere API and SDKs for language models, embeddings, reranking and other documented capabilities."
+    },
+    {
+      "name": "Overpass API",
+      "keyOwnership": "none",
+      "documentationUrl": "https://wiki.openstreetmap.org/wiki/Overpass_API"
+    },
+    {
+      "name": "ClinicalTrials.gov API",
+      "keyOwnership": "none",
+      "documentationUrl": "https://clinicaltrials.gov/data-api/api"
+    },
+    {
+      "name": "Cover Art Archive API",
+      "keyOwnership": "none",
+      "documentationUrl": "https://musicbrainz.org/doc/Cover_Art_Archive/API"
+    },
+    {
+      "name": "Petlium Catalog API",
+      "keyOwnership": "none",
+      "documentationUrl": "https://petlium.dev/docs/api"
+    },
+    {
+      "name": "PyPI JSON API",
+      "keyOwnership": "none",
+      "documentationUrl": "https://docs.pypi.org/api/json/"
+    },
+    {
+      "name": "deps.dev API",
+      "keyOwnership": "none",
+      "documentationUrl": "https://github.com/google/deps.dev"
+    },
+    {
+      "name": "Maven Central Search API",
+      "keyOwnership": "none",
+      "documentationUrl": "https://central.sonatype.org/search/rest-api-guide/"
+    },
+    {
+      "name": "Open Prices Read API",
+      "keyOwnership": "none",
+      "documentationUrl": "https://prices.openfoodfacts.org/api/v1/prices?size=1"
+    },
+    {
+      "name": "Search-a-licious API",
+      "keyOwnership": "none",
+      "documentationUrl": "https://search.openfoodfacts.org/docs"
+    },
+    {
+      "name": "Eurostat Data API",
+      "keyOwnership": "none",
+      "documentationUrl": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_pjan?format=JSON&lang=EN&geo=EU27_2020&sex=T&age=TOTAL&unit=NR&time=2024"
+    },
+    {
+      "name": "ECB Data Portal API",
+      "keyOwnership": "none",
+      "documentationUrl": "https://data.ecb.europa.eu/help/api/overview"
+    },
+    {
+      "name": "IMF DataMapper API",
+      "keyOwnership": "none",
+      "documentationUrl": "https://www.imf.org/external/datamapper/api/help"
+    },
+    {
+      "name": "OECD Data API",
+      "keyOwnership": "none",
+      "documentationUrl": "https://www.oecd.org/en/data/insights/data-explainers/2024/09/api.html"
+    }
+  ],
+  "apis": [
+    {
+      "name": "Puter.js",
+      "description": "Browser JavaScript SDK for Puter capabilities, including AI chat, with browser sign-in and user-pays usage; server-side use requires your own Puter auth token.",
+      "url": "https://docs.puter.com/getting-started/",
+      "scriptUrl": "https://js.puter.com/v2/",
+      "documentationUrl": "https://docs.puter.com/getting-started/",
+      "keyDashboardUrl": "https://puter.com/dashboard#account",
+      "auth": "Browser sign-in; own token for server use",
+      "authType": "other",
+      "keyOwnership": "browser-user-pays",
+      "https": true,
+      "cors": "unknown",
+      "kind": "api",
+      "category": "AI & Machine Learning"
+    },
+    {
+      "name": "Bytez",
+      "description": "Model API for open-source and closed-source models using a Bytez API key; closed-source models may also require the model provider's key.",
+      "url": "https://docs.bytez.com/model-api/docs/get-started",
+      "documentationUrl": "https://docs.bytez.com/model-api/docs/get-started",
+      "keyDashboardUrl": "https://bytez.com/api",
+      "auth": "Your Bytez API key",
+      "authType": "apiKey",
+      "keyOwnership": "user",
+      "https": true,
+      "cors": "unknown",
+      "kind": "api",
+      "category": "AI & Machine Learning"
+    },
+    {
+      "name": "Fireworks AI",
+      "description": "Serverless inference and model deployment APIs for open models, with an API key created in the Fireworks dashboard.",
+      "url": "https://docs.fireworks.ai/getting-started/quickstart",
+      "documentationUrl": "https://docs.fireworks.ai/getting-started/quickstart",
+      "keyDashboardUrl": "https://app.fireworks.ai/settings/users/api-keys",
+      "auth": "Your Fireworks API key",
+      "authType": "apiKey",
+      "keyOwnership": "user",
+      "https": true,
+      "cors": "unknown",
+      "kind": "api",
+      "category": "AI & Machine Learning"
+    },
+    {
+      "name": "Perplexity API",
+      "description": "Search, agent, orchestrator, embeddings, decisions, monitor and context APIs documented by Perplexity.",
+      "url": "https://docs.perplexity.ai/docs/getting-started/overview",
+      "documentationUrl": "https://docs.perplexity.ai/docs/getting-started/overview",
+      "keyDashboardUrl": "https://console.perplexity.ai/",
+      "auth": "Your Perplexity API key",
+      "authType": "apiKey",
+      "keyOwnership": "user",
+      "https": true,
+      "cors": "unknown",
+      "kind": "api",
+      "category": "AI & Machine Learning"
+    },
+    {
+      "name": "Stability AI Platform",
+      "description": "Stable Audio generation and editing through the Stability AI Platform API.",
+      "url": "https://docs.stability.ai/",
+      "documentationUrl": "https://docs.stability.ai/",
+      "keyDashboardUrl": "https://platform.stability.ai/dashboard/api-keys",
+      "auth": "Your Stability AI API key",
+      "authType": "apiKey",
+      "keyOwnership": "user",
+      "https": true,
+      "cors": "unknown",
+      "kind": "api",
+      "category": "AI & Machine Learning"
+    },
+    {
+      "name": "DeepSeek API",
+      "description": "Chat completions through DeepSeek's API, with OpenAI- and Anthropic-compatible interfaces.",
+      "url": "https://platform.deepseek.com/api-docs/",
+      "documentationUrl": "https://platform.deepseek.com/api-docs/",
+      "keyDashboardUrl": "https://platform.deepseek.com/api_keys",
+      "auth": "Your DeepSeek API key",
+      "authType": "apiKey",
+      "keyOwnership": "user",
+      "https": true,
+      "cors": "unknown",
+      "kind": "api",
+      "category": "AI & Machine Learning"
+    },
+    {
+      "name": "Grok API",
+      "description": "Grok API for code, chat, voice, image and video capabilities through xAI's official console and documentation.",
+      "url": "https://docs.grok.com/overview",
+      "documentationUrl": "https://docs.grok.com/overview",
+      "keyDashboardUrl": "https://console.x.ai/team/default/api-keys",
+      "auth": "Your xAI API key",
+      "authType": "apiKey",
+      "keyOwnership": "user",
+      "https": true,
+      "cors": "unknown",
+      "kind": "api",
+      "category": "AI & Machine Learning"
+    },
+    {
+      "name": "OpenAI API",
+      "description": "OpenAI API for text generation, embeddings, images and agent tools, using an API key created in the OpenAI dashboard.",
+      "url": "https://developers.openai.com/api/docs/quickstart",
+      "documentationUrl": "https://developers.openai.com/api/docs/quickstart",
+      "keyDashboardUrl": "https://platform.openai.com/api-keys",
+      "auth": "Your OpenAI API key",
+      "authType": "apiKey",
+      "keyOwnership": "user",
+      "https": true,
+      "cors": "unknown",
+      "kind": "api",
+      "category": "AI & Machine Learning"
+    },
+    {
+      "name": "Claude API",
+      "description": "Claude messages, batches, token counting, models, files and managed-agent APIs with provider authentication.",
+      "url": "https://platform.claude.com/docs/en/api/overview",
+      "documentationUrl": "https://platform.claude.com/docs/en/api/overview",
+      "keyDashboardUrl": "https://platform.claude.com/keys/api-keys",
+      "auth": "Your Claude API key or access token",
+      "authType": "apiKey",
+      "keyOwnership": "user",
+      "https": true,
+      "cors": "unknown",
+      "kind": "api",
+      "category": "AI & Machine Learning"
+    },
+    {
+      "name": "Gemini API",
+      "description": "Gemini API interactions and multimodal capabilities through Google AI Studio, using your own API key.",
+      "url": "https://aistudio.google.com/docs",
+      "documentationUrl": "https://aistudio.google.com/docs",
+      "keyDashboardUrl": "https://aistudio.google.com/apikey",
+      "auth": "Your Gemini API key",
+      "authType": "apiKey",
+      "keyOwnership": "user",
+      "https": true,
+      "cors": "unknown",
+      "kind": "api",
+      "category": "AI & Machine Learning"
+    }
+  ]
+}

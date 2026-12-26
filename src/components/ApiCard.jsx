@@ -13,7 +13,19 @@ export function AuthBadge({ authType, auth }) {
 export function Badges({ entry }) {
   return (
     <div className="api-meta">
-      <AuthBadge authType={entry.authType} auth={entry.auth} />
+      <AuthBadge
+        authType={entry.authType}
+        auth={entry.keyOwnership === 'browser-user-pays' ? 'Browser sign-in' : entry.auth}
+      />
+      {entry.providerType === 'external' && (
+        <span className="badge badge-external">External provider</span>
+      )}
+      {entry.keyOwnership === 'user' && (
+        <span className="badge badge-own-key">Own key</span>
+      )}
+      {entry.keyOwnership === 'browser-user-pays' && (
+        <span className="badge badge-browser-key">Browser user-pays</span>
+      )}
       {entry.kind === 'mcp' ? (
         <span className="badge badge-kind">MCP · {entry.transport}</span>
       ) : (

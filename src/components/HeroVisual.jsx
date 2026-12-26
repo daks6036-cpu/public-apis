@@ -4,7 +4,7 @@ import Scene3D from './Scene3D'
 export default function HeroVisual({ count = 0 }) {
   return (
     <div className="hero-visual" aria-hidden="true">
-      <Scene3D variant="hero" className="hero-scene-3d" />
+      <Scene3D variant="hero" className="hero-scene-3d" count={count} />
       <div className="hero-visual-caption">
         <span>3D INDEX</span>
         <span>SCROLL TO EXPLORE</span>

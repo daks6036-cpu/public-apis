@@ -14,7 +14,7 @@ export default function ProvidersPage() {
         <h1>My <span className="grad-text">API keys</span></h1>
         <p>
           These are smartoai.apis keys, generated for your signed-in account — not keys borrowed
-          from another provider. Sign in to create one; the full key is shown only once.
+          from another provider. External provider keys are not hosted or issued here; use the official provider dashboard for those. Sign in to create a smartoai.apis app key; the full key is shown only once.
         </p>
         <div className="pill-row">
           <span className="pill-stat"><b>Unique</b> per user</span>
@@ -22,6 +22,7 @@ export default function ProvidersPage() {
           <span className="pill-stat"><b>Revocable</b> anytime</span>
         </div>
         <p><Link href="/search" className="section-link">Browse the public API directory →</Link></p>
+        <p><Link href="/search?provider=external" className="section-link">Browse external providers →</Link></p>
       </div>
       <ApiKeys />
     </div>

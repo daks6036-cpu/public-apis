@@ -3,11 +3,11 @@ import Scene3D from './Scene3D'
 
 const SCENES = [
   {
-    variant: 'cube',
+    variant: 'atlas',
     href: '/search',
     kicker: '01 / DIRECTORY',
-    title: 'Search in 3D',
-    body: 'Explore the complete API and MCP index without an account.',
+    title: 'Search the atlas',
+    body: 'Explore the complete API, MCP and external-provider index without an account.',
     cta: 'Open the directory',
   },
   {
@@ -34,9 +34,9 @@ export default function LandingScenes() {
       <div className="container">
         <div className="section-head" data-reveal>
           <div>
-            <span className="eyebrow">Motion index</span>
-            <h2 id="motion-showcase-title">A little more dimension</h2>
-            <p>Three rotating scenes, each with a real destination in the directory.</p>
+            <span className="eyebrow">Spatial index</span>
+            <h2 id="motion-showcase-title">A different way to see the directory</h2>
+            <p>Three dimensional scenes, each with a real destination in the directory.</p>
           </div>
           <Link href="/search" className="section-link">Start exploring →</Link>
         </div>

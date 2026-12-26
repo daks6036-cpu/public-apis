@@ -16,13 +16,14 @@ export default function Footer() {
               </span>
             </Link>
             <p>
-              The searchable port of the public-apis directory. Search an API,
-              then create a unique smartoai.apis key for your own account.
+              The searchable port of the public-apis directory, plus reviewed external providers.
+              Create a unique smartoai.apis key only for your own account; external keys stay with providers.
             </p>
           </div>
           <div className="footer-col">
             <h4>Directory</h4>
             <Link href="/search">Search all APIs</Link>
+            <Link href="/search?provider=external">External providers</Link>
             <Link href="/providers">My API keys</Link>
             <Link href="/categories">Browse categories</Link>
             <Link href="/mcp">MCP servers</Link>

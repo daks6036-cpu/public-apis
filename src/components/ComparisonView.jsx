@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import { isSafeUrl } from '@/lib/security'
+import { providerOwnershipLabel } from '@/lib/providers'
 
 const authLabel = (entry) => {
   if (entry.authType === 'none') return entry.auth && entry.auth !== 'No' ? entry.auth : 'No key needed'
@@ -47,6 +48,8 @@ export default function ComparisonView({ entries, onClose, onRemove }) {
             const facts = [
               ['Category', entry.category || 'Not specified'],
               ['Type', entry.kind === 'mcp' ? 'MCP server' : 'API'],
+              ['Provider', entry.providerType === 'external' ? 'External provider' : 'Directory entry'],
+              ['Key ownership', providerOwnershipLabel(entry)],
               ['Authentication', authLabel(entry)],
               ['HTTPS', display(entry.https)],
               ['CORS', entry.cors === 'yes' ? 'Enabled' : entry.cors === 'no' ? 'Not enabled' : 'Not specified'],

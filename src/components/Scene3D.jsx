@@ -1,3 +1,5 @@
+import AtlasScene from './AtlasScene'
+
 const FACES = ['API', 'MCP', 'AUTH', 'HTTPS', 'CORS', 'KEY']
 
 const SCENE_LABELS = {
@@ -24,7 +26,10 @@ const SCENE_LABELS = {
  * the parent is hidden from assistive technology and never intercepts input.
  * Nested wrappers keep scroll, drift, orbit and cube transforms independent.
  */
-export default function Scene3D({ variant = 'cube', compact = false, className = '' }) {
+export default function Scene3D({ variant = 'cube', compact = false, className = '', count = 0 }) {
+  if (variant === 'hero' || variant === 'atlas') {
+    return <AtlasScene variant={variant} compact={compact} className={className} count={count} />
+  }
   const label = SCENE_LABELS[variant] || SCENE_LABELS.default
 
   return (

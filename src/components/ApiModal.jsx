@@ -3,34 +3,34 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
 import Link from 'next/link'
 import { isSafeUrl } from '@/lib/security'
-import { AuthBadge, Badges } from './ApiCard'
+import { Badges } from './ApiCard'
 
-/**
- * Detail modal for a directory entry. External links are informational;
- * smartoai.apis credentials are created separately for the signed-in user.
- */
+/** Directory details with explicit separation between provider and app keys. */
 export default function ApiModal({ entry, onClose }) {
   const closeRef = useRef(null)
   const [copied, setCopied] = useState(false)
 
   const safe = entry && isSafeUrl(entry.url)
-  const keyFree = entry?.authType === 'none'
+  const safeDocumentation = entry?.documentationUrl && isSafeUrl(entry.documentationUrl)
+  const safeKeyDashboard = entry?.keyDashboardUrl && isSafeUrl(entry.keyDashboardUrl)
+  const safeScript = entry?.scriptUrl && isSafeUrl(entry.scriptUrl)
+  const external = entry?.providerType === 'external'
+  const keyFree = entry?.authType === 'none' && entry?.keyOwnership !== 'user'
+  const ownKey = entry?.keyOwnership === 'user'
+  const browserUserPays = entry?.keyOwnership === 'browser-user-pays'
 
-  const handleKey = useCallback(
-    (e) => {
-      if (e.key === 'Escape') onClose()
-    },
-    [onClose]
-  )
+  const handleKey = useCallback((event) => {
+    if (event.key === 'Escape') onClose()
+  }, [onClose])
 
   useEffect(() => {
     document.addEventListener('keydown', handleKey)
-    const prevOverflow = document.body.style.overflow
+    const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     closeRef.current?.focus()
     return () => {
       document.removeEventListener('keydown', handleKey)
-      document.body.style.overflow = prevOverflow
+      document.body.style.overflow = previousOverflow
     }
   }, [handleKey])
 
@@ -42,7 +42,7 @@ export default function ApiModal({ entry, onClose }) {
       setCopied(true)
       setTimeout(() => setCopied(false), 1600)
     } catch {
-      /* clipboard unavailable — link is visible and selectable below */
+      // The official URL remains visible and selectable when clipboard access fails.
     }
   }
 
@@ -50,16 +50,11 @@ export default function ApiModal({ entry, onClose }) {
     <div
       className="modal-backdrop"
       role="presentation"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose()
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose()
       }}
     >
-      <div
-        className="modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="modal-title"
-      >
+      <div className="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
         <div className="modal-head">
           <div>
             <span className="api-cat">
@@ -81,32 +76,23 @@ export default function ApiModal({ entry, onClose }) {
           </button>
         </div>
 
-        <p className="modal-desc">
-          {entry.description || 'No description provided.'}
-        </p>
+        <p className="modal-desc">{entry.description || 'No description provided.'}</p>
+        <div className="modal-meta"><Badges entry={entry} /></div>
 
-        <div className="modal-meta">
-          <AuthBadge authType={entry.authType} auth={entry.auth} />
-          <Badges entry={entry} />
-        </div>
-
-        {safe ? (
-          <code className="modal-url">{entry.url}</code>
-        ) : (
-          <code className="modal-url">Link unavailable</code>
-        )}
+        {safe ? <code className="modal-url">{entry.url}</code> : <code className="modal-url">Link unavailable</code>}
+        {safeScript && <code className="modal-url">Puter.js CDN script: {entry.scriptUrl}</code>}
 
         {entry.kind === 'mcp' && entry.install?.length > 0 && (
           <div className="install-links">
-            {entry.install.map((i) => (
+            {entry.install.map((install) => (
               <a
-                key={i.url}
+                key={install.url}
                 className="btn btn-ghost btn-sm"
-                href={i.url}
+                href={install.url}
                 target="_blank"
                 rel="noopener noreferrer nofollow"
               >
-                Install on {i.label} ↗
+                Install on {install.label} ↗
               </a>
             ))}
           </div>
@@ -120,50 +106,61 @@ export default function ApiModal({ entry, onClose }) {
               target="_blank"
               rel="noopener noreferrer nofollow"
             >
-              {entry.kind === 'mcp'
-                ? 'Open MCP server ↗'
-                : entry.authType === 'none'
-                  ? entry.auth && entry.auth !== 'No'
-                    ? 'Open official API — anonymous access ↗'
-                    : 'Use this API — no key needed ↗'
-                  : 'Open official API ↗'}
+              {external
+                ? 'Open official provider link ↗'
+                : entry.kind === 'mcp'
+                  ? 'Open MCP server ↗'
+                  : entry.authType === 'none'
+                    ? entry.auth && entry.auth !== 'No'
+                      ? 'Open official API — anonymous access ↗'
+                      : 'Use this API — no key needed ↗'
+                    : 'Open official API ↗'}
             </a>
           )}
-          <Link href="/providers" className="btn btn-ghost">
-            {keyFree ? 'Manage your own keys' : 'Get your own key'}
-          </Link>
+          {safeDocumentation && safeDocumentation !== entry.url && (
+            <a className="btn btn-ghost" href={entry.documentationUrl} target="_blank" rel="noopener noreferrer nofollow">
+              Provider documentation ↗
+            </a>
+          )}
+          {safeScript && (
+            <a className="btn btn-ghost" href={entry.scriptUrl} target="_blank" rel="noopener noreferrer nofollow">
+              Official Puter.js script ↗
+            </a>
+          )}
+          {safeKeyDashboard && (ownKey || browserUserPays) && (
+            <a className="btn btn-ghost" href={entry.keyDashboardUrl} target="_blank" rel="noopener noreferrer nofollow">
+              {browserUserPays ? 'Puter account dashboard ↗' : `Get your ${entry.name.replace(/\s+API$/i, '')} key ↗`}
+            </a>
+          )}
+          {!external && (
+            <Link href="/providers" className="btn btn-ghost">
+              {keyFree ? 'Manage your own smartoai.apis keys' : 'Get your own smartoai.apis key'}
+            </Link>
+          )}
           <button type="button" className="btn btn-ghost" onClick={copyLink}>
-            {copied ? '✓ Copied' : 'Copy link'}
+            {copied ? 'Copied' : 'Copy link'}
           </button>
         </div>
 
-        <div className="modal-note">
+        <div className="modal-note external-modal-note">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path
-              d="M12 2l7.5 3v6c0 5-3.2 9.4-7.5 11-4.3-1.6-7.5-6-7.5-11V5L12 2z"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M8.6 12.2l2.3 2.3 4.5-4.7"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
+            <path d="M12 2l7.5 3v6c0 5-3.2 9.4-7.5 11-4.3-1.6-7.5-6-7.5-11V5L12 2z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+            <path d="M8.6 12.2l2.3 2.3 4.5-4.7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           <span>
-            {keyFree ? (
+            {external ? (
               <>
-                <b>This listing is indexed as key-free.</b> Open the official
-                provider link for its current requirements, terms and rate limits.
+                <b>External provider.</b> {entry.externalNote || 'Use the official provider documentation for current access requirements and terms.'}
+                {ownKey && ' This key is not created in your smartoai.apis account.'}
+                {browserUserPays && ' In a browser, Puter.js handles authentication with your Puter account; no smartoai.apis key is created.'}
+              </>
+            ) : keyFree ? (
+              <>
+                <b>This listing is indexed as key-free.</b> Open the official provider link for its current requirements, terms and rate limits.
               </>
             ) : (
               <>
-                <b>Only smartoai.apis keys are issued here.</b> Create a unique key
-                in your dashboard. External directory links do not issue credentials;
-                all connections are HTTPS-only.
+                <b>Only smartoai.apis keys are issued here.</b> Create a unique key in your dashboard. External directory links do not issue credentials; all connections are HTTPS-only.
               </>
             )}
           </span>

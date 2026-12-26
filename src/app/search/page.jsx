@@ -6,7 +6,7 @@ import { parseSearchState } from '@/lib/search-state'
 export const metadata = {
   title: 'Search APIs',
   description:
-    'Search the full public-apis directory without signing in. Filter by access category, auth, HTTPS, CORS and category, then create your own smartoai.apis key.',
+    'Search the full public-apis directory without signing in. Filter by access, auth, external provider or own-key ownership, HTTPS, CORS and category. External keys remain with their providers.',
 }
 
 export default async function SearchPage({ searchParams }) {

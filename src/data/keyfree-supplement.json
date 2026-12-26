@@ -88,7 +88,7 @@
     {
       "name": "Open Prices Read API",
       "description": "Read community-submitted product prices and proof metadata through the public Open Prices REST API; this listing covers anonymous read endpoints.",
-      "url": "https://prices.openfoodfacts.org/api/docs",
+      "url": "https://prices.openfoodfacts.org/api/v1/prices?size=1",
       "auth": "No for read access",
       "authType": "none",
       "https": true,

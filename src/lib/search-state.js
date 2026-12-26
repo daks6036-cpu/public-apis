@@ -1,4 +1,5 @@
 import { ACCESS_IDS } from './access'
+import { PROVIDER_IDS } from './providers'
 
 const AUTH_TYPES = new Set(['none', 'apiKey', 'oauth', 'other', 'userAgent'])
 const KINDS = new Set(['api', 'mcp'])
@@ -13,6 +14,7 @@ export function parseSearchState(sp = {}) {
   const auth = get('auth')
   const access = get('access')
   const kind = get('kind')
+  const provider = get('provider')
   const sort = get('sort')
   return {
     q: stringValue(get('q'), 120),
@@ -20,6 +22,7 @@ export function parseSearchState(sp = {}) {
     auth: AUTH_TYPES.has(auth) ? auth : '',
     access: ACCESS_IDS.has(access) ? access : '',
     kind: KINDS.has(kind) ? kind : '',
+    provider: PROVIDER_IDS.has(provider) ? provider : '',
     https: get('https') === '1' ? '1' : '',
     cors: get('cors') === '1' ? '1' : '',
     sort: SORTS.has(sort) ? sort : 'relevance',
@@ -38,6 +41,7 @@ export function serializeSearchState(state = {}) {
   set('auth', AUTH_TYPES.has(state.auth) ? state.auth : '', 20)
   set('access', ACCESS_IDS.has(state.access) ? state.access : '', 20)
   set('kind', KINDS.has(state.kind) ? state.kind : '', 10)
+  set('provider', PROVIDER_IDS.has(state.provider) ? state.provider : '', 20)
   if (state.httpsOnly === true || state.https === '1' || state.https === true) params.set('https', '1')
   if (state.corsOnly === true || state.cors === '1' || state.cors === true) params.set('cors', '1')
   if (state.sort && state.sort !== 'relevance' && SORTS.has(state.sort)) params.set('sort', state.sort)
