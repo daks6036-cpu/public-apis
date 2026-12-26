@@ -8,6 +8,11 @@ function sceneFor(pathname) {
   if (pathname.startsWith('/pricing')) return ['orbit', 'ACCESS']
   if (pathname.startsWith('/docs')) return ['docs', 'DOCUMENTATION']
   if (pathname.startsWith('/security')) return ['security', 'SECURITY']
+  if (pathname.startsWith('/about')) return ['about', 'ABOUT']
+  if (pathname.startsWith('/attribution')) return ['credits', 'CREDITS']
+  if (pathname.startsWith('/privacy')) return ['privacy', 'PRIVACY']
+  if (pathname.startsWith('/terms')) return ['terms', 'TERMS']
+  if (pathname.startsWith('/signin')) return ['account', 'ACCOUNT']
   return ['default', 'DIRECTORY']
 }
 

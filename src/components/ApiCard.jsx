@@ -23,11 +23,8 @@ export function Badges({ entry }) {
   )
 }
 
-/**
- * Directory card. Renders as a <button> when `onSelect` is provided
- * (interactive explorer), otherwise as a plain external <a> (SSR pages).
- */
-export default function ApiCard({ entry, onSelect }) {
+/** Directory card. Explorer cards have separate details and compare actions. */
+export default function ApiCard({ entry, onSelect, onCompare, comparing = false }) {
   const safe = isSafeUrl(entry.url)
 
   const inner = (
@@ -43,14 +40,27 @@ export default function ApiCard({ entry, onSelect }) {
 
   if (onSelect) {
     return (
-      <button
-        type="button"
-        className="api-card"
-        onClick={() => onSelect(entry)}
-        aria-label={`View details for ${entry.name}`}
-      >
-        {inner}
-      </button>
+      <article className={`api-card api-card-selectable${onCompare ? ' has-compare-action' : ''}${comparing ? ' is-comparing' : ''}`}>
+        <button
+          type="button"
+          className="api-card-open"
+          onClick={() => onSelect(entry)}
+          aria-label={`View details for ${entry.name}`}
+        >
+          {inner}
+        </button>
+        {onCompare && (
+          <button
+            type="button"
+            className={`compare-toggle${comparing ? ' active' : ''}`}
+            onClick={() => onCompare(entry)}
+            aria-pressed={comparing}
+            aria-label={`${comparing ? 'Remove' : 'Add'} ${entry.name} ${comparing ? 'from' : 'to'} compare`}
+          >
+            {comparing ? 'Added to compare' : 'Compare'}
+          </button>
+        )}
+      </article>
     )
   }
 

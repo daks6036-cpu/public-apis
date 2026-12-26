@@ -295,6 +295,11 @@
 .scene-variant-mcp { --scene-accent: var(--pink); }
 .scene-variant-categories { --scene-accent: var(--blue); }
 .scene-variant-security { --scene-accent: var(--rose); }
+.scene-variant-about { --scene-accent: var(--blue); }
+.scene-variant-credits { --scene-accent: var(--amber); }
+.scene-variant-privacy,
+.scene-variant-terms { --scene-accent: var(--violet); }
+.scene-variant-account { --scene-accent: var(--ok); }
 .scene-variant-search,
 .scene-variant-cube,
 .scene-variant-hero { --scene-accent: var(--acc); }

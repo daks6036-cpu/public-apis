@@ -11,6 +11,11 @@ const SCENE_LABELS = {
   keys: 'KEY',
   docs: 'DOCS',
   security: 'SECURE',
+  about: 'ABOUT',
+  credits: 'CREDITS',
+  privacy: 'PRIVACY',
+  terms: 'TERMS',
+  account: 'ACCOUNT',
   default: 'API',
 }
 

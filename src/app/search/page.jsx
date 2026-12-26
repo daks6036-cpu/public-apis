@@ -1,7 +1,7 @@
 import { Suspense } from 'react'
 import Explorer from '@/components/Explorer'
 import { getDirectory } from '@/lib/data'
-import { ACCESS_IDS } from '@/lib/access'
+import { parseSearchState } from '@/lib/search-state'
 
 export const metadata = {
   title: 'Search APIs',
@@ -9,19 +9,9 @@ export const metadata = {
     'Search the full public-apis directory without signing in. Filter by access category, auth, HTTPS, CORS and category, then create your own smartoai.apis key.',
 }
 
-const parseInitial = (sp = {}) => ({
-  q: typeof sp.q === 'string' ? sp.q.slice(0, 120) : '',
-  category: typeof sp.category === 'string' ? sp.category.slice(0, 80) : '',
-  auth: ['none', 'apiKey', 'oauth'].includes(sp.auth) ? sp.auth : '',
-  access: ACCESS_IDS.has(sp.access) ? sp.access : '',
-  kind: ['api', 'mcp'].includes(sp.kind) ? sp.kind : '',
-  https: sp.https === '1' ? '1' : '',
-  cors: sp.cors === '1' ? '1' : '',
-})
-
 export default async function SearchPage({ searchParams }) {
   const sp = await searchParams
-  const initial = parseInitial(sp)
+  const initial = parseSearchState(sp)
   const { categories } = getDirectory()
 
   return (

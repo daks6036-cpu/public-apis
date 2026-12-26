@@ -1,11 +1,15 @@
 'use client'
 
-import { useEffect, useMemo, useState, useCallback } from 'react'
+import { useEffect, useMemo, useState, useCallback, useRef } from 'react'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import ApiCard from './ApiCard'
 import ApiModal from './ApiModal'
+import QuickFind from './QuickFind'
+import ComparisonView from './ComparisonView'
 import { tokenize, matchesEntryQuery, scoreSearchEntry } from '@/lib/match'
 import { ACCESS_CATEGORIES, matchesAccess } from '@/lib/access'
+import { parseSearchState, serializeSearchState } from '@/lib/search-state'
 
 const PAGE_SIZE = 48
 
@@ -18,7 +22,22 @@ const AUTH_FILTERS = [
   { id: 'apiKey', label: 'API key' },
   { id: 'oauth', label: 'OAuth' },
   { id: 'other', label: 'Other' },
+  { id: 'userAgent', label: 'User-agent' },
 ]
+
+async function copyText(text) {
+  if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text)
+  const area = document.createElement('textarea')
+  area.value = text
+  area.setAttribute('readonly', '')
+  area.style.position = 'fixed'
+  area.style.opacity = '0'
+  document.body.appendChild(area)
+  area.select()
+  const copied = document.execCommand?.('copy')
+  area.remove()
+  if (!copied) throw new Error('Clipboard unavailable')
+}
 
 /**
  * The full directory explorer: live search + filters over the ported
@@ -27,6 +46,7 @@ const AUTH_FILTERS = [
  * typing is instant and no query ever hits the server.
  */
 export default function Explorer({ initial = {}, categories = [] }) {
+  const pathname = usePathname()
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
 
@@ -37,9 +57,16 @@ export default function Explorer({ initial = {}, categories = [] }) {
   const [kind, setKind] = useState(initial.kind || '')
   const [httpsOnly, setHttpsOnly] = useState(initial.https === '1')
   const [corsOnly, setCorsOnly] = useState(initial.cors === '1')
-  const [sort, setSort] = useState('relevance')
+  const [sort, setSort] = useState(initial.sort || 'relevance')
   const [shown, setShown] = useState(PAGE_SIZE)
   const [selected, setSelected] = useState(null)
+  const [copied, setCopied] = useState(false)
+  const [copyMessage, setCopyMessage] = useState('')
+  const [quickFindOpen, setQuickFindOpen] = useState(false)
+  const [compareEntries, setCompareEntries] = useState([])
+  const [compareOpen, setCompareOpen] = useState(false)
+  const [compareMessage, setCompareMessage] = useState('')
+  const historySnapshot = useRef(null)
 
   useEffect(() => {
     let alive = true
@@ -60,6 +87,63 @@ export default function Explorer({ initial = {}, categories = [] }) {
     return () => {
       alive = false
     }
+  }, [])
+
+  // Keep the address bar shareable without triggering a server render on every keystroke.
+  // Typing replaces the current entry; discrete filter changes create a Back entry.
+  useEffect(() => {
+    const query = serializeSearchState({ q, category, auth, access, kind, httpsOnly, corsOnly, sort }).toString()
+    const next = `${pathname}${query ? `?${query}` : ''}`
+    const current = `${window.location.pathname}${window.location.search}`
+    const snapshot = { q, category, auth, access, kind, httpsOnly, corsOnly, sort, pathname }
+    const previous = historySnapshot.current
+    historySnapshot.current = snapshot
+    if (next === current) return
+
+    const onlyQueryChanged = previous && previous.q !== q &&
+      previous.category === category && previous.auth === auth && previous.access === access &&
+      previous.kind === kind && previous.httpsOnly === httpsOnly && previous.corsOnly === corsOnly &&
+      previous.sort === sort && previous.pathname === pathname
+    const method = onlyQueryChanged || !previous || previous.pathname !== pathname ? 'replaceState' : 'pushState'
+    window.history[method](window.history.state, '', next)
+  }, [q, category, auth, access, kind, httpsOnly, corsOnly, sort, pathname])
+
+  // Browser back/forward restores the same filters instead of resetting them.
+  useEffect(() => {
+    const syncFromLocation = () => {
+      const next = parseSearchState(Object.fromEntries(new URLSearchParams(window.location.search).entries()))
+      setQ(next.q)
+      setCategory(next.category)
+      setAuth(next.auth)
+      setAccess(next.access)
+      setKind(next.kind)
+      setHttpsOnly(next.https === '1')
+      setCorsOnly(next.cors === '1')
+      setSort(next.sort)
+      setShown(PAGE_SIZE)
+    }
+    window.addEventListener('popstate', syncFromLocation)
+    return () => window.removeEventListener('popstate', syncFromLocation)
+  }, [])
+
+  // Keyboard shortcuts are deliberately ignored while a person is typing.
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      const target = event.target
+      const editing = target instanceof HTMLElement && (
+        ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable
+      )
+      const commandK = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k'
+      const slash = event.key === '/' && !editing && !event.metaKey && !event.ctrlKey && !event.altKey
+      if (!commandK && !slash) return
+      if (document.querySelector('.modal-backdrop, .compare-backdrop, .quick-find-backdrop')) return
+      event.preventDefault()
+      setSelected(null)
+      setCompareOpen(false)
+      setQuickFindOpen(true)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
 
   const all = useMemo(() => {
@@ -109,7 +193,7 @@ export default function Explorer({ initial = {}, categories = [] }) {
     resetPage()
   }
 
-  const hasFilters = Boolean(q || category || auth || access || kind || httpsOnly || corsOnly)
+  const hasFilters = Boolean(q || category || auth || access || kind || httpsOnly || corsOnly || sort !== 'relevance')
 
   const clearAll = () => {
     setQ('')
@@ -119,10 +203,72 @@ export default function Explorer({ initial = {}, categories = [] }) {
     setKind('')
     setHttpsOnly(false)
     setCorsOnly(false)
+    setSort('relevance')
     resetPage()
   }
 
   const visible = results.slice(0, shown)
+
+  const copySearchLink = async () => {
+    const query = serializeSearchState({ q, category, auth, access, kind, httpsOnly, corsOnly, sort }).toString()
+    const url = `${window.location.origin}${pathname}${query ? `?${query}` : ''}`
+    try {
+      await copyText(url)
+      setCopied(true)
+      setCopyMessage('Search link copied.')
+      window.setTimeout(() => {
+        setCopied(false)
+        setCopyMessage('')
+      }, 1800)
+    } catch {
+      setCopied(false)
+      setCopyMessage('Clipboard unavailable — copy the address bar URL.')
+    }
+  }
+
+  const randomPick = () => {
+    if (!results.length) return
+    setCompareOpen(false)
+    setQuickFindOpen(false)
+    setSelected(results[Math.floor(Math.random() * results.length)])
+  }
+
+  const openDetails = (entry) => {
+    setQuickFindOpen(false)
+    setCompareOpen(false)
+    setSelected(entry)
+  }
+
+  const toggleCompare = (entry) => {
+    const exists = compareEntries.some((item) => item.id === entry.id)
+    if (exists) {
+      setCompareEntries((current) => current.filter((item) => item.id !== entry.id))
+      setCompareMessage(`${entry.name} removed from compare.`)
+      return
+    }
+    if (compareEntries.length >= 3) {
+      setCompareMessage('Compare is full. Remove an entry before adding another.')
+      return
+    }
+    setCompareEntries((current) => [...current, entry])
+    setCompareMessage(`${entry.name} added to compare (${compareEntries.length + 1}/3).`)
+  }
+
+  const removeCompare = (entry) => {
+    const next = compareEntries.filter((item) => item.id !== entry.id)
+    setCompareEntries(next)
+    if (!next.length) setCompareOpen(false)
+    setCompareMessage(`${entry.name} removed from compare.`)
+  }
+
+  const clearCompare = () => {
+    setCompareEntries([])
+    setCompareOpen(false)
+    setCompareMessage('Compare tray cleared.')
+  }
+
+  const closeComparison = useCallback(() => setCompareOpen(false), [])
+  const closeQuickFind = useCallback(() => setQuickFindOpen(false), [])
 
   return (
     <div className="container explorer">
@@ -271,6 +417,28 @@ export default function Explorer({ initial = {}, categories = [] }) {
         </span>
       </div>
 
+      <div className="results-tools">
+        <button type="button" className="chip" onClick={() => setQuickFindOpen(true)}>
+          Quick find <kbd>/</kbd>
+        </button>
+        <button type="button" className="chip" onClick={copySearchLink}>
+          {copied ? 'Link copied' : 'Copy search link'}
+        </button>
+        {data && results.length > 0 && (
+          <button type="button" className="chip" onClick={randomPick}>
+            Random pick
+          </button>
+        )}
+        <span className="copy-status" role="status" aria-live="polite">{copyMessage}</span>
+      </div>
+
+      <details className="shortcut-help">
+        <summary>Keyboard shortcuts</summary>
+        <span><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd> or <kbd>/</kbd> opens quick find</span>
+        <span><kbd>↑</kbd> <kbd>↓</kbd> move through quick-find results</span>
+        <span><kbd>Enter</kbd> opens details · <kbd>Esc</kbd> closes a dialog</span>
+      </details>
+
       {error && (
         <div className="empty">
           <b>Could not load the directory</b>
@@ -303,9 +471,15 @@ export default function Explorer({ initial = {}, categories = [] }) {
 
       {data && results.length > 0 && (
         <>
-          <div className="api-grid" data-reveal>
+          <div className={`api-grid${compareEntries.length ? ' with-compare-tray' : ''}`} data-reveal>
             {visible.map((entry) => (
-              <ApiCard key={entry.id} entry={entry} onSelect={setSelected} />
+              <ApiCard
+                key={entry.id}
+                entry={entry}
+                onSelect={openDetails}
+                onCompare={toggleCompare}
+                comparing={compareEntries.some((item) => item.id === entry.id)}
+              />
             ))}
           </div>
           {shown < results.length && (
@@ -323,6 +497,35 @@ export default function Explorer({ initial = {}, categories = [] }) {
         </>
       )}
 
+      {compareEntries.length > 0 && (
+        <aside className="compare-tray" aria-label="Compare tray">
+          <div className="compare-tray-top">
+            <strong>Compare <span>{compareEntries.length}/3</span></strong>
+            <span className="compare-tray-status" role="status" aria-live="polite">{compareMessage}</span>
+            <button type="button" className="compare-tray-clear" onClick={clearCompare}>Clear</button>
+          </div>
+          <div className="compare-tray-bottom">
+            <div className="compare-tray-items">
+              {compareEntries.map((entry) => (
+                <span className="compare-tray-item" key={entry.id}>
+                  {entry.name}
+                  <button type="button" onClick={() => removeCompare(entry)} aria-label={`Remove ${entry.name} from compare`}>×</button>
+                </span>
+              ))}
+            </div>
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => { setSelected(null); setQuickFindOpen(false); setCompareOpen(true) }}>
+              View comparison
+            </button>
+          </div>
+        </aside>
+      )}
+
+      {quickFindOpen && data && (
+        <QuickFind entries={results} onClose={closeQuickFind} onSelect={openDetails} />
+      )}
+      {compareOpen && compareEntries.length > 0 && (
+        <ComparisonView entries={compareEntries} onClose={closeComparison} onRemove={removeCompare} />
+      )}
       {selected && <ApiModal entry={selected} onClose={() => setSelected(null)} />}
 
       <div className="results-bar" style={{ marginTop: 34 }}>
