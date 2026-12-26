@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react'
 import { isSafeUrl } from '@/lib/security'
 
 const authLabel = (entry) => {
-  if (entry.authType === 'none') return 'No key needed'
+  if (entry.authType === 'none') return entry.auth && entry.auth !== 'No' ? entry.auth : 'No key needed'
   if (entry.authType === 'apiKey') return 'API key'
   if (entry.authType === 'oauth') return 'OAuth'
   return entry.auth || 'Other authentication'

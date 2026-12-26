@@ -26,7 +26,7 @@ export default function Footer() {
             <Link href="/providers">My API keys</Link>
             <Link href="/categories">Browse categories</Link>
             <Link href="/mcp">MCP servers</Link>
-            <Link href="/search?auth=none">Key-free APIs</Link>
+            <Link href="/search?access=none">Key-free APIs</Link>
             <Link href="/pricing">Access &amp; pricing</Link>
           </div>
           <div className="footer-col">
@@ -68,7 +68,7 @@ export default function Footer() {
         </div>
         <div className="footer-bottom">
           <span>
-            © 2026 smartoai.apis · Data from the{' '}
+            © 2026 smartoai.apis · Foundation data from the{' '}
             <a
               href="https://github.com/daks6036-cpu/public-apis"
               target="_blank"
@@ -76,7 +76,7 @@ export default function Footer() {
             >
               public-apis
             </a>{' '}
-            repository, MIT licensed.
+            repository (MIT); provider data remains subject to its terms.
           </span>
           <span>Built with Next.js · Deployable on Vercel &amp; Netlify</span>
         </div>

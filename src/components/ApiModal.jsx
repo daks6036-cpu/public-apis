@@ -14,6 +14,7 @@ export default function ApiModal({ entry, onClose }) {
   const [copied, setCopied] = useState(false)
 
   const safe = entry && isSafeUrl(entry.url)
+  const keyFree = entry?.authType === 'none'
 
   const handleKey = useCallback(
     (e) => {
@@ -122,11 +123,15 @@ export default function ApiModal({ entry, onClose }) {
               {entry.kind === 'mcp'
                 ? 'Open MCP server ↗'
                 : entry.authType === 'none'
-                  ? 'Use this API — no key needed ↗'
+                  ? entry.auth && entry.auth !== 'No'
+                    ? 'Open official API — anonymous access ↗'
+                    : 'Use this API — no key needed ↗'
                   : 'Open official API ↗'}
             </a>
           )}
-          <Link href="/providers" className="btn btn-ghost">Get your own key</Link>
+          <Link href="/providers" className="btn btn-ghost">
+            {keyFree ? 'Manage your own keys' : 'Get your own key'}
+          </Link>
           <button type="button" className="btn btn-ghost" onClick={copyLink}>
             {copied ? '✓ Copied' : 'Copy link'}
           </button>
@@ -149,9 +154,18 @@ export default function ApiModal({ entry, onClose }) {
             />
           </svg>
           <span>
-            <b>Only smartoai.apis keys are issued here.</b> Create a unique key
-            in your dashboard. External directory links do not issue credentials;
-            all connections are HTTPS-only.
+            {keyFree ? (
+              <>
+                <b>This listing is indexed as key-free.</b> Open the official
+                provider link for its current requirements, terms and rate limits.
+              </>
+            ) : (
+              <>
+                <b>Only smartoai.apis keys are issued here.</b> Create a unique key
+                in your dashboard. External directory links do not issue credentials;
+                all connections are HTTPS-only.
+              </>
+            )}
           </span>
         </div>
       </div>

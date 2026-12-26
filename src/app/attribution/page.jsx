@@ -37,7 +37,7 @@ export default function AttributionPage() {
       <div className="prose">
         <div className="callout" data-reveal>
           <span className="icon">§</span>
-          <p><b>This project was built on the foundation of the public-apis repository.</b> The directory — every category, API entry, description, auth type, HTTPS/CORS flag and MCP server listing — is a faithful port of that repository&apos;s README, re-imagined as the smartoai.apis website.</p>
+          <p><b>This project was built on the foundation of the public-apis repository.</b> The foundation directory — every category, API entry, description, auth type, HTTPS/CORS flag and MCP server listing — is a port of that repository&apos;s README. A reviewed key-free supplement adds official provider links and anonymous-access notes; no credentials are included.</p>
         </div>
 
         <h2>The foundation repository</h2>
@@ -45,18 +45,19 @@ export default function AttributionPage() {
         <ul>
           <li><b>Project:</b> public-apis — a community-curated list of APIs for building products and prototypes.</li>
           <li><b>Used here:</b> the complete dataset from <code>README.md</code>, parsed at build time by <code>scripts/build-data.mjs</code>.</li>
-          <li><b>Upstream:</b> this repository is itself a fork of the <a href="https://github.com/public-apis/public-apis" target="_blank" rel="noopener noreferrer">public-apis/public-apis</a> project.</li>
+          <li><b>Key-free supplement:</b> source-controlled entries in <code>src/data/keyfree-supplement.json</code>, with official provider documentation links and explicit anonymous-access caveats.</li>
+          <li><b>Upstream:</b> this repository is itself a fork of the <a href="https://github.com/public-apis/public-apis" target="_blank" rel="noopener noreferrer">public-apis/public-apis</a> project. Supplement candidates were checked against the pinned upstream <a href="https://github.com/public-apis/public-apis/blob/3a41692979ac7ae6ea283265f237d3e13df79bff/README.md" target="_blank" rel="noopener noreferrer">README snapshot</a>.</li>
           <li><b>License:</b> MIT — reproduced in full below.</li>
         </ul>
 
         <h2>MIT License</h2>
-        <p>Both the foundation repository and smartoai.apis are distributed under the MIT License. You are free to use, copy, modify, merge, publish, distribute, sublicense and sell copies provided the copyright notice and permission notice are included.</p>
+        <p>The foundation repository and the original smartoai.apis website code are distributed under the MIT License. You are free to use, copy, modify, merge, publish, distribute, sublicense and sell copies provided the copyright notice and permission notice are included. Third-party API data, documentation and provider terms remain with their respective owners.</p>
         <pre className="license-box">{LICENSE_TEXT}</pre>
         <p>The license text is also available at <a href="https://github.com/daks6036-cpu/public-apis/blob/master/LICENSE" target="_blank" rel="noopener noreferrer">LICENSE</a> in the foundation repository.</p>
 
         <h2>How smartoai.apis uses the foundation</h2>
         <ul>
-          <li><b>Ported, not scraped:</b> data is parsed locally from the repository README during the build; no third-party API is used to fetch it. Regenerate with <code>npm run data</code>.</li>
+          <li><b>Ported, not scraped:</b> data is parsed locally from the repository README and the checked-in supplement during the build; no third-party API is used to fetch it. Regenerate with <code>npm run data</code>.</li>
           <li><b>Original product:</b> the name, logo, design system, copy and per-user key system are original to smartoai.apis and are not claims of endorsement by the upstream project.</li>
           <li><b>Attribution stays visible:</b> every footer and the search results link back to the foundation repository, and this page is linked from the site.</li>
         </ul>
@@ -69,7 +70,7 @@ export default function AttributionPage() {
 
         <div className="callout" data-reveal>
           <span className="icon">§</span>
-          <p><b>Summary:</b> smartoai.apis = original website &amp; branding + <a href="https://github.com/daks6036-cpu/public-apis" target="_blank" rel="noopener noreferrer">daks6036-cpu/public-apis</a> data, MIT licensed.</p>
+          <p><b>Summary:</b> smartoai.apis = original website &amp; branding + <a href="https://github.com/daks6036-cpu/public-apis" target="_blank" rel="noopener noreferrer">daks6036-cpu/public-apis</a> foundation data (MIT) + linked provider data and documentation (provider terms).</p>
         </div>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 26 }}>
           <a className="btn btn-primary" href="https://github.com/daks6036-cpu/public-apis" target="_blank" rel="noopener noreferrer">View foundation repo ↗</a>

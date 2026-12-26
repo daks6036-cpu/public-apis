@@ -11,7 +11,7 @@ export const ACCESS_CATEGORIES = [
     label: 'Key-free listings',
     shortLabel: 'Key-free',
     tone: 'tier-free',
-    description: 'Directory entries whose indexed authentication requirement is “no key”.',
+    description: 'Entries with anonymous or key-free access; check each listing for tier-specific limits.',
   },
   {
     id: 'credential',

@@ -1,7 +1,10 @@
 import { isSafeUrl } from '@/lib/security'
 
 export function AuthBadge({ authType, auth }) {
-  if (authType === 'none') return <span className="badge badge-none">✓ No key needed</span>
+  if (authType === 'none') {
+    const label = auth && auth !== 'No' ? auth : 'No key needed'
+    return <span className="badge badge-none">✓ {label}</span>
+  }
   if (authType === 'apiKey') return <span className="badge badge-apiKey">API key</span>
   if (authType === 'oauth') return <span className="badge badge-oauth">OAuth</span>
   return <span className="badge badge-other">{auth || 'Other'}</span>

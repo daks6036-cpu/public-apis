@@ -5,7 +5,7 @@ per-user API key system backed by Supabase.
 
 ## What ships
 
-- Every API category and MCP server parsed from the foundation `README.md`.
+- Every API category and MCP server parsed from the foundation `README.md`, plus a reviewed key-free supplement with official provider links and anonymous-access caveats.
 - Ranked browser search and a matching JSON search API, with access, auth,
   category, HTTPS, CORS, API/MCP and result-limit filters.
 - Public access catalogs for key-free, credential-required, OAuth, other-auth,
@@ -26,8 +26,10 @@ npm run dev
 ```
 
 `npm run data` regenerates `src/data/directory.json` and
-`public/data/directory.json` from `README.md`. `npm run build` runs the same
-step before the production build.
+`public/data/directory.json` from `README.md` and the source-controlled
+`src/data/keyfree-supplement.json`. `npm run build` runs the same step before
+the production build. Generated datasets stay ignored; no credentials are
+included in either source file.
 
 ## Supabase
 

@@ -1,0 +1,155 @@
+{
+  "source": {
+    "upstreamRepo": "https://github.com/public-apis/public-apis",
+    "upstreamCommit": "3a41692979ac7ae6ea283265f237d3e13df79bff",
+    "upstreamPath": "README.md",
+    "license": "MIT for the upstream foundation; linked provider data and terms remain with each provider",
+    "review": "Candidate discovery was compared with the pinned upstream README, but entries were retained individually only after official provider documentation or endpoints and an anonymous read request supported the stated scope. No credentials are included.",
+    "verificationNote": "Anonymous read checks used fetch_page and do not claim browser CORS compatibility. Provider terms, attribution requirements and rate limits still apply."
+  },
+  "apis": [
+    {
+      "name": "Overpass API",
+      "description": "Query OpenStreetMap data with read-only Overpass queries; anonymous access is rate limited.",
+      "url": "https://wiki.openstreetmap.org/wiki/Overpass_API",
+      "auth": "No",
+      "authType": "none",
+      "https": true,
+      "cors": "unknown",
+      "kind": "api",
+      "category": "Geocoding"
+    },
+    {
+      "name": "ClinicalTrials.gov API",
+      "description": "Search clinical study records and statistics through the public REST API; no sign-up required.",
+      "url": "https://clinicaltrials.gov/data-api/api",
+      "auth": "No",
+      "authType": "none",
+      "https": true,
+      "cors": "unknown",
+      "kind": "api",
+      "category": "Health"
+    },
+    {
+      "name": "Cover Art Archive API",
+      "description": "Retrieve MusicBrainz release artwork and image listings through public GET endpoints; rate limits apply.",
+      "url": "https://musicbrainz.org/doc/Cover_Art_Archive/API",
+      "auth": "No",
+      "authType": "none",
+      "https": true,
+      "cors": "unknown",
+      "kind": "api",
+      "category": "Music"
+    },
+    {
+      "name": "Petlium Catalog API",
+      "description": "Read public animal species, breed and terminology records. Catalog reads are anonymous; change-feed and snapshot endpoints require a key.",
+      "url": "https://petlium.dev/docs/api",
+      "auth": "No for catalog reads",
+      "authType": "none",
+      "https": true,
+      "cors": "unknown",
+      "kind": "api",
+      "category": "Animals"
+    },
+    {
+      "name": "PyPI JSON API",
+      "description": "Read Python package metadata, releases and file hashes from the public PyPI JSON API; no account or API key required.",
+      "url": "https://docs.pypi.org/api/json/",
+      "auth": "No",
+      "authType": "none",
+      "https": true,
+      "cors": "unknown",
+      "kind": "api",
+      "category": "Development"
+    },
+    {
+      "name": "deps.dev API",
+      "description": "Query open-source package versions, dependencies, licenses and advisories through Google's unauthenticated HTTPS API.",
+      "url": "https://github.com/google/deps.dev",
+      "auth": "No",
+      "authType": "none",
+      "https": true,
+      "cors": "unknown",
+      "kind": "api",
+      "category": "Development"
+    },
+    {
+      "name": "Maven Central Search API",
+      "description": "Search Maven Central artifacts and versions with the public Solr REST API; no key required.",
+      "url": "https://central.sonatype.org/search/rest-api-guide/",
+      "auth": "No",
+      "authType": "none",
+      "https": true,
+      "cors": "unknown",
+      "kind": "api",
+      "category": "Development"
+    },
+    {
+      "name": "Open Prices Read API",
+      "description": "Read community-submitted product prices and proof metadata through the public Open Prices REST API; this listing covers anonymous read endpoints.",
+      "url": "https://prices.openfoodfacts.org/api/docs",
+      "auth": "No for read access",
+      "authType": "none",
+      "https": true,
+      "cors": "unknown",
+      "kind": "api",
+      "category": "Shopping"
+    },
+    {
+      "name": "Search-a-licious API",
+      "description": "Search the Open Food Facts product index with public GET or POST queries; anonymous search requests return JSON.",
+      "url": "https://search.openfoodfacts.org/docs",
+      "auth": "No for read access",
+      "authType": "none",
+      "https": true,
+      "cors": "unknown",
+      "kind": "api",
+      "category": "Food & Drink"
+    },
+    {
+      "name": "Eurostat Data API",
+      "description": "Query official European statistical datasets through Eurostat's public JSON REST API; anonymous reads require no registration.",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_pjan?format=JSON&lang=EN&geo=EU27_2020&sex=T&age=TOTAL&unit=NR&time=2024",
+      "auth": "No",
+      "authType": "none",
+      "https": true,
+      "cors": "unknown",
+      "kind": "api",
+      "category": "Open Data"
+    },
+    {
+      "name": "ECB Data Portal API",
+      "description": "Access European Central Bank statistical data and metadata through the public SDMX REST API; anonymous data-flow queries need no API key.",
+      "url": "https://data.ecb.europa.eu/help/api/overview",
+      "auth": "No",
+      "authType": "none",
+      "https": true,
+      "cors": "unknown",
+      "kind": "api",
+      "category": "Finance"
+    },
+    {
+      "name": "IMF DataMapper API",
+      "description": "Retrieve World Economic Outlook indicators and time series through the IMF DataMapper API; no API key required.",
+      "url": "https://www.imf.org/external/datamapper/api/help",
+      "auth": "No",
+      "authType": "none",
+      "https": true,
+      "cors": "unknown",
+      "kind": "api",
+      "category": "Finance"
+    },
+    {
+      "name": "OECD Data API",
+      "description": "Query official OECD datasets through the free SDMX REST API; no account or API key required. Rate limits apply.",
+      "url": "https://www.oecd.org/en/data/insights/data-explainers/2024/09/api.html",
+      "auth": "No",
+      "authType": "none",
+      "https": true,
+      "cors": "unknown",
+      "kind": "api",
+      "category": "Open Data"
+    }
+  ]
+}

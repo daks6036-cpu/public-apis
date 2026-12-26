@@ -21,6 +21,7 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const README = join(ROOT, 'README.md')
+const KEYFREE_SUPPLEMENT = join(ROOT, 'src', 'data', 'keyfree-supplement.json')
 
 const slugify = (s) =>
   s
@@ -31,6 +32,19 @@ const slugify = (s) =>
     .replace(/-+/g, '-')
 
 const isSafeUrl = (u) => /^https?:\/\/[^\s<>"']+$/i.test(u)
+
+const normalizeUrl = (u) => {
+  try {
+    const url = new URL(u)
+    url.hash = ''
+    url.search = ''
+    url.hostname = url.hostname.replace(/^www\./, '')
+    url.pathname = url.pathname.replace(/\/$/, '')
+    return url.toString()
+  } catch {
+    return u
+  }
+}
 
 /** Strip markdown links/lists from a description so it renders as plain text. */
 const plainText = (s) =>
@@ -152,6 +166,63 @@ function build() {
     }
   }
 
+  // ---- reviewed key-free supplement ---------------------------------------
+  // The supplement is source-controlled; directory.json remains generated and
+  // ignored. Only entries with anonymous/key-free access are accepted here.
+  const supplement = JSON.parse(readFileSync(KEYFREE_SUPPLEMENT, 'utf8'))
+  const supplementApis = Array.isArray(supplement.apis) ? supplement.apis : []
+  const categoryNames = new Set(categories.map((category) => category.name))
+  const existingUrls = new Set(apis.map((entry) => normalizeUrl(entry.url)))
+  const existingNames = new Set(apis.map((entry) => entry.name.trim().toLowerCase()))
+  const supplementUrls = new Set()
+  const supplementNames = new Set()
+  let supplementAdded = 0
+
+  for (const entry of supplementApis) {
+    if (entry.authType !== 'none') {
+      throw new Error(`Key-free supplement contains a non-key-free entry: ${entry.name || entry.url}`)
+    }
+    if (entry.kind !== 'api' || !isSafeUrl(entry.url)) {
+      throw new Error(`Key-free supplement contains an invalid API URL: ${entry.name || entry.url}`)
+    }
+    if (
+      typeof entry.name !== 'string' || !entry.name.trim() ||
+      typeof entry.description !== 'string' || !entry.description.trim() ||
+      typeof entry.category !== 'string' || !categoryNames.has(entry.category)
+    ) {
+      throw new Error(`Key-free supplement contains incomplete metadata: ${entry.name || entry.url}`)
+    }
+    const normalizedUrl = normalizeUrl(entry.url)
+    const normalizedName = entry.name.trim().toLowerCase()
+    if (supplementUrls.has(normalizedUrl) || existingUrls.has(normalizedUrl)) {
+      throw new Error(`Key-free supplement contains a duplicate URL: ${entry.url}`)
+    }
+    if (supplementNames.has(normalizedName) || existingNames.has(normalizedName)) {
+      throw new Error(`Key-free supplement contains a duplicate name: ${entry.name}`)
+    }
+
+    apis.push({
+      name: entry.name.trim(),
+      description: entry.description.trim(),
+      url: entry.url,
+      auth: String(entry.auth || 'No').trim(),
+      authType: 'none',
+      https: entry.https === true,
+      cors: ['yes', 'no', 'unknown'].includes(entry.cors) ? entry.cors : 'unknown',
+      kind: 'api',
+      category: entry.category,
+    })
+    existingUrls.add(normalizedUrl)
+    existingNames.add(normalizedName)
+    supplementUrls.add(normalizedUrl)
+    supplementNames.add(normalizedName)
+    supplementAdded++
+  }
+
+  if (supplementAdded !== supplementApis.length) {
+    throw new Error('Key-free supplement did not merge every reviewed entry')
+  }
+
   // ---- counts, ids, ordering ------------------------------------------------
   const countByCategory = new Map()
   for (const api of apis) {
@@ -185,6 +256,7 @@ function build() {
     source: {
       repo: 'https://github.com/daks6036-cpu/public-apis',
       license: 'MIT',
+      ...(supplement.source ? { keyfreeSupplement: supplement.source } : {}),
     },
     stats,
     categories: activeCategories,
@@ -201,7 +273,7 @@ function build() {
   console.log(
     `[smartoai.apis] README.md → directory.json  ·  ${stats.apis} APIs  ·  ` +
       `${stats.mcp} MCP servers  ·  ${stats.categories} categories  ·  ` +
-      `${stats.free} key-free  ·  ${(json.length / 1024).toFixed(0)} KB`
+      `${stats.free} key-free (+${supplementAdded} supplement)  ·  ${(json.length / 1024).toFixed(0)} KB`
   )
 }
 

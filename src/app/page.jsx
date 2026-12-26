@@ -94,6 +94,7 @@ export default function HomePage() {
             <div className="hero-actions">
               <Link href="/signin" className="btn btn-dark">Sign in</Link>
               <Link href="/search" className="btn btn-primary">Browse the directory →</Link>
+              <Link href="/search?access=none" className="btn btn-ghost">Key-free APIs</Link>
               <Link href="/search?access=credential" className="btn btn-ghost">Key-required services</Link>
               <Link href="/providers" className="btn btn-ghost">My API keys</Link>
             </div>
