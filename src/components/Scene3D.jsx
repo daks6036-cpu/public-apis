@@ -32,6 +32,11 @@ export default function Scene3D({ variant = 'cube', compact = false, className =
         <div className="scene-3d-stage">
           <div className="scene-3d-drift">
             <div className="scene-ground" />
+            <div className="scene-grid">
+              {Array.from({ length: 9 }).map((_, index) => (
+                <span key={index} className={`scene-grid-cell scene-grid-cell-${index + 1}`} />
+              ))}
+            </div>
 
             <div className="scene-orbit scene-orbit-a">
               <i className="scene-satellite scene-satellite-a" />
