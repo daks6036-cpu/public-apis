@@ -1,0 +1,680 @@
+/* ==========================================================================
+   Layered 3D motion
+   Decorative CSS scenes only: no canvas, no external library, no input capture.
+   Flat surfaces and hard edges keep the instrument aesthetic intact.
+   ========================================================================== */
+
+.shell-main {
+  position: relative;
+}
+
+.page-content {
+  position: relative;
+  z-index: 1;
+}
+
+/* A route-aware scene lives in the whitespace beside the page heading. */
+.page-scene {
+  position: absolute;
+  z-index: 0;
+  top: 76px;
+  right: 24px;
+  width: 220px;
+  pointer-events: none;
+  opacity: 0.72;
+}
+
+.page-scene-tag {
+  display: block;
+  margin: 0 0 4px;
+  color: var(--dim);
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.page-scene .scene-3d {
+  height: 205px;
+}
+
+.page-scene .scene-compact .scene-3d-stage {
+  transform: scale(0.64);
+}
+
+.page-scene .scene-float {
+  opacity: 0.72;
+}
+
+/* ------------------------------------------------------------------ scenes */
+
+.scene-3d {
+  --scene-accent: var(--acc);
+  position: relative;
+  width: 100%;
+  height: 300px;
+  perspective: 900px;
+  transform-style: preserve-3d;
+  isolation: isolate;
+}
+
+.scene-compact {
+  height: 220px;
+}
+
+.scene-3d-scroll,
+.scene-3d-stage,
+.scene-3d-drift {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.scene-3d-scroll {
+  transform: rotateX(9deg) rotateY(-14deg);
+}
+
+.scene-3d-stage {
+  transform: scale(0.88);
+  transform-origin: 50% 50%;
+}
+
+.scene-compact .scene-3d-stage {
+  transform: scale(0.76);
+}
+
+.scene-3d-drift {
+  animation: scene-drift 9s ease-in-out infinite;
+  will-change: transform;
+}
+
+.scene-caption {
+  position: absolute;
+  right: 0;
+  bottom: -20px;
+  left: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--dim);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.scene-ground {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 0;
+  width: 270px;
+  height: 104px;
+  margin: -52px 0 0 -135px;
+  border: 1px solid var(--scene-accent);
+  border-radius: 50%;
+  opacity: 0.42;
+  transform: translateZ(-110px) rotateX(72deg);
+}
+
+.scene-ground::after {
+  content: '';
+  position: absolute;
+  inset: 18px 32px;
+  border: 1px solid var(--line-2);
+  border-radius: 50%;
+}
+
+.scene-cube-rotator {
+  --cube-size: 112px;
+  --cube-depth: 56px;
+  --cube-offset: -56px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  width: var(--cube-size);
+  height: var(--cube-size);
+  margin: var(--cube-offset) 0 0 var(--cube-offset);
+  transform: rotateX(-18deg) rotateY(24deg);
+  transform-style: preserve-3d;
+  animation: cube-spin 18s linear infinite;
+  will-change: transform;
+}
+
+.scene-compact .scene-cube-rotator {
+  --cube-size: 88px;
+  --cube-depth: 44px;
+  --cube-offset: -44px;
+}
+
+.scene-cube {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.scene-cube-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--scene-accent);
+  background: var(--panel-2);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  backface-visibility: hidden;
+}
+
+.scene-face-0 { transform: translateZ(var(--cube-depth)); border-top: 3px solid var(--scene-accent); }
+.scene-face-1 { transform: rotateY(90deg) translateZ(var(--cube-depth)); border-top: 3px solid var(--cyan); }
+.scene-face-2 { transform: rotateY(180deg) translateZ(var(--cube-depth)); border-top: 3px solid var(--violet); }
+.scene-face-3 { transform: rotateY(-90deg) translateZ(var(--cube-depth)); border-top: 3px solid var(--blue); }
+.scene-face-4 { transform: rotateX(90deg) translateZ(var(--cube-depth)); border-top: 3px solid var(--ok); }
+.scene-face-5 { transform: rotateX(-90deg) translateZ(var(--cube-depth)); border-top: 3px solid var(--rose); }
+
+.scene-orbit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  width: 280px;
+  height: 280px;
+  margin: -140px 0 0 -140px;
+  border: 1px solid var(--scene-accent);
+  border-radius: 50%;
+  opacity: 0.58;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.scene-orbit-a {
+  transform: rotateX(68deg) rotateZ(0deg);
+  animation: orbit-a 18s linear infinite;
+}
+
+.scene-orbit-b {
+  width: 220px;
+  height: 220px;
+  margin: -110px 0 0 -110px;
+  border-color: var(--cyan);
+  transform: rotateX(72deg) rotateY(58deg) rotateZ(0deg);
+  animation: orbit-b 14s linear infinite;
+}
+
+.scene-orbit-c {
+  width: 330px;
+  height: 330px;
+  margin: -165px 0 0 -165px;
+  border-color: var(--violet);
+  opacity: 0.32;
+  transform: rotateX(58deg) rotateZ(70deg);
+  animation: orbit-c 24s linear infinite;
+}
+
+.scene-compact .scene-orbit {
+  width: 230px;
+  height: 230px;
+  margin: -115px 0 0 -115px;
+}
+
+.scene-compact .scene-orbit-b {
+  width: 180px;
+  height: 180px;
+  margin: -90px 0 0 -90px;
+}
+
+.scene-compact .scene-orbit-c {
+  width: 270px;
+  height: 270px;
+  margin: -135px 0 0 -135px;
+}
+
+.scene-satellite {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: var(--scene-accent);
+  border-radius: 2px;
+  transform: translateZ(18px);
+}
+
+.scene-satellite-a { top: 12%; left: 20%; }
+.scene-satellite-b { right: 8%; bottom: 22%; background: var(--cyan); }
+.scene-satellite-c { top: 4%; right: 28%; background: var(--violet); }
+.scene-satellite-d { bottom: 8%; left: 36%; background: var(--ok); }
+
+.scene-float {
+  position: absolute;
+  z-index: 4;
+  width: 104px;
+  padding: 10px;
+  border: 1px solid var(--line-2);
+  border-top: 3px solid var(--scene-accent);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--ink);
+  transform-style: preserve-3d;
+}
+
+.scene-float-a {
+  top: 13%;
+  left: 7%;
+  transform: translateZ(90px) rotateY(18deg) rotateX(-4deg);
+}
+
+.scene-float-b {
+  top: 25%;
+  right: 3%;
+  transform: translateZ(-30px) rotateY(-18deg);
+}
+
+.scene-float-c {
+  bottom: 7%;
+  left: 21%;
+  transform: translateZ(50px) rotateY(12deg);
+}
+
+.scene-float-inner {
+  animation: scene-float 6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.scene-float-b .scene-float-inner { animation-delay: -2s; }
+.scene-float-c .scene-float-inner { animation-delay: -4s; }
+
+.scene-float b {
+  display: block;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+}
+
+.scene-float small {
+  display: block;
+  margin-top: 4px;
+  color: var(--dim);
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+}
+
+.scene-compact .scene-float {
+  width: 82px;
+  padding: 7px;
+}
+
+.scene-compact .scene-float b { font-size: 9px; }
+.scene-compact .scene-float small { font-size: 7px; }
+
+.scene-stack {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 5;
+  display: none;
+  width: 150px;
+  height: 180px;
+  margin: -90px 0 0 -75px;
+  transform-style: preserve-3d;
+}
+
+.scene-stack-card {
+  position: absolute;
+  inset: 0;
+  padding: 14px;
+  border: 1px solid var(--line-2);
+  border-top: 3px solid var(--scene-accent);
+  border-radius: 8px;
+  background: var(--panel-2);
+  color: var(--ink);
+  transform-style: preserve-3d;
+  animation: stack-drift 7s ease-in-out infinite;
+}
+
+.scene-stack-card > span {
+  display: block;
+  color: var(--dim);
+  font-family: var(--mono);
+  font-size: 9px;
+}
+
+.scene-stack-card > b {
+  display: block;
+  margin-top: 22px;
+  font-size: 17px;
+}
+
+.scene-stack-card > small {
+  display: block;
+  margin-top: 5px;
+  color: var(--mut);
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+}
+
+.scene-stack-back { transform: translate3d(-35px, 20px, -70px) rotateY(24deg); }
+.scene-stack-mid { transform: translate3d(-10px, -8px, -20px) rotateY(8deg); animation-delay: -2s; }
+.scene-stack-front { transform: translate3d(35px, -24px, 70px) rotateY(-20deg); animation-delay: -4s; }
+
+.scene-variant-stack .scene-stack { display: block; }
+.scene-variant-stack .scene-cube-rotator { opacity: 0.28; }
+.scene-variant-stack .scene-orbit { opacity: 0.32; }
+.scene-variant-stack .scene-float { opacity: 0.55; }
+
+.scene-variant-orbit { --scene-accent: var(--violet); }
+.scene-variant-stack,
+.scene-variant-keys { --scene-accent: var(--ok); }
+.scene-variant-docs { --scene-accent: var(--cyan); }
+.scene-variant-mcp { --scene-accent: var(--pink); }
+.scene-variant-categories { --scene-accent: var(--blue); }
+.scene-variant-security { --scene-accent: var(--rose); }
+.scene-variant-search,
+.scene-variant-cube,
+.scene-variant-hero { --scene-accent: var(--acc); }
+
+/* The original hero panels stay in front of the additional orbit scene. */
+.hero-scene-3d {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  height: 100%;
+  opacity: 0.62;
+}
+
+.hero-scene-3d .scene-3d-stage {
+  transform: scale(0.78);
+}
+
+.hero-3d-scene > .hero-3d-scroll {
+  z-index: 2;
+}
+
+/* ------------------------------------------------------- landing showcases */
+
+.motion-section {
+  background: var(--bg-2);
+}
+
+.motion-showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  perspective: 1100px;
+}
+
+.motion-showcase-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--acc);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--ink);
+  transform-style: preserve-3d;
+  transition: transform 0.22s var(--ease), border-color 0.16s ease, background 0.16s ease;
+}
+
+.motion-showcase-card:nth-child(2) { border-top-color: var(--violet); }
+.motion-showcase-card:nth-child(3) { border-top-color: var(--ok); }
+
+.motion-showcase-card:hover {
+  border-color: var(--line-2);
+  background: var(--panel-2);
+  text-decoration: none;
+}
+
+.motion-showcase-visual {
+  height: 230px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.motion-showcase-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 18px;
+}
+
+.motion-card-kicker {
+  color: var(--dim);
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.motion-showcase-copy h3 {
+  margin: 12px 0 7px;
+  font-size: 20px;
+  letter-spacing: -0.025em;
+}
+
+.motion-showcase-copy p {
+  margin: 0 0 20px;
+  color: var(--mut);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.motion-showcase-copy .feature-link {
+  margin-top: auto;
+}
+
+/* --------------------------------------------------------- card movement */
+
+.cat-grid,
+.api-grid,
+.feature-grid,
+.tier-grid,
+.access-grid,
+.access-sample-grid,
+.why-row,
+.provider-grid,
+.dash-grid {
+  perspective: 1000px;
+}
+
+.cat-card,
+.api-card,
+.feature,
+.tier-card,
+.access-card,
+.access-sample-card,
+.why-cell,
+.provider-card,
+.dash-card,
+.auth-card,
+.motion-showcase-card {
+  transform-style: preserve-3d;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .cat-card:hover,
+  .api-card:hover,
+  .tier-card:hover,
+  .access-card:hover,
+  .access-sample-card:hover,
+  .provider-card:hover,
+  .dash-card:hover,
+  .motion-showcase-card:hover {
+    transform: translateY(-5px) rotateX(3deg) rotateY(-2deg) translateZ(14px);
+  }
+
+  .feature:focus-within,
+  .why-cell:hover {
+    transform: translateY(-3px) rotateX(2deg) translateZ(8px);
+  }
+}
+
+/* Individual cards reveal at different depths while the page scrolls. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    main .feature-grid > :nth-child(-n + 8),
+    main .cat-grid > :nth-child(-n + 12),
+    main .api-grid > :nth-child(-n + 12),
+    main .tier-grid > :nth-child(-n + 8),
+    main .access-grid > :nth-child(-n + 8),
+    main .access-sample-grid > :nth-child(-n + 8),
+    main .why-row > :nth-child(-n + 4),
+    main .provider-grid > :nth-child(-n + 8),
+    main .motion-showcase-grid > :nth-child(-n + 3) {
+      animation: card-scene-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 42%;
+    }
+  }
+}
+
+/* ------------------------------------------------------------- keyframes */
+
+@keyframes cube-spin {
+  from { transform: rotateX(-18deg) rotateY(24deg); }
+  to { transform: rotateX(-18deg) rotateY(384deg); }
+}
+
+@keyframes scene-drift {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -9px, 16px); }
+}
+
+@keyframes scene-float {
+  0%, 100% { transform: translate3d(0, 0, 0) rotateZ(0deg); }
+  50% { transform: translate3d(0, -8px, 14px) rotateZ(2deg); }
+}
+
+@keyframes stack-drift {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -7px; }
+}
+
+@keyframes orbit-a {
+  from { transform: rotateX(68deg) rotateZ(0deg); }
+  to { transform: rotateX(68deg) rotateZ(360deg); }
+}
+
+@keyframes orbit-b {
+  from { transform: rotateX(72deg) rotateY(58deg) rotateZ(0deg); }
+  to { transform: rotateX(72deg) rotateY(58deg) rotateZ(360deg); }
+}
+
+@keyframes orbit-c {
+  from { transform: rotateX(58deg) rotateZ(70deg); }
+  to { transform: rotateX(58deg) rotateZ(430deg); }
+}
+
+@keyframes scene-scroll-tilt {
+  from { transform: rotateX(14deg) rotateY(-24deg) translateZ(-20px); }
+  to { transform: rotateX(-5deg) rotateY(24deg) translateZ(30px); }
+}
+
+@keyframes page-scene-scroll-tilt {
+  from { transform: rotateX(12deg) rotateY(-20deg) translateZ(-10px); }
+  to { transform: rotateX(-3deg) rotateY(18deg) translateZ(20px); }
+}
+
+@keyframes card-scene-in {
+  from { opacity: 0; translate: 0 22px; scale: 0.97; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+
+/* Root scroll timelines provide immediate tilt; unsupported engines retain
+   the static composition and all content remains visible. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scene-3d-scroll {
+      animation: scene-scroll-tilt linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 1100px;
+    }
+
+    .page-scene .scene-3d-scroll {
+      animation-name: page-scene-scroll-tilt;
+      animation-range: 0 650px;
+    }
+  }
+}
+
+/* ------------------------------------------------------------- responsive */
+
+@media (min-width: 1101px) {
+  .page-head,
+  .explorer-top {
+    padding-right: 220px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .page-scene {
+    display: none;
+  }
+}
+
+@media (max-width: 1000px) {
+  .motion-showcase-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .motion-showcase-visual {
+    height: 240px;
+  }
+}
+
+@media (max-width: 640px) {
+  .motion-showcase-visual {
+    height: 205px;
+  }
+
+  .scene-compact .scene-3d-stage {
+    transform: scale(0.66);
+  }
+
+  .hero-scene-3d {
+    opacity: 0.5;
+  }
+
+  .scene-float-a { left: 2%; }
+  .scene-float-b { right: 0; }
+  .scene-float-c { left: 14%; }
+}
+
+/* Static 3D remains understandable when motion is reduced or unavailable. */
+@media (prefers-reduced-motion: reduce) {
+  .scene-3d,
+  .scene-3d * {
+    animation: none !important;
+  }
+
+  .scene-3d-scroll { transform: rotateX(9deg) rotateY(-14deg); }
+  .scene-cube-rotator { transform: rotateX(-18deg) rotateY(24deg); }
+  .scene-3d-drift,
+  .scene-float-inner { transform: none; }
+  .scene-stack-card { translate: none; }
+
+  .cat-card,
+  .api-card,
+  .feature,
+  .tier-card,
+  .access-card,
+  .access-sample-card,
+  .why-cell,
+  .provider-card,
+  .dash-card,
+  .auth-card,
+  .motion-showcase-card {
+    animation: none !important;
+    translate: none;
+    scale: 1;
+  }
+}

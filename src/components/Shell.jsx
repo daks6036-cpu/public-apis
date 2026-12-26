@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import Header from './Header'
 import Sidebar from './Sidebar'
 import Spectrum from './Spectrum'
+import PageScene from './PageScene'
 
 /**
  * App shell: slim top header + persistent left sidebar + content column.
@@ -53,6 +54,7 @@ export default function Shell({ children, footer, stats }) {
         />
       )}
       <div className="shell-main">
+        <PageScene key={pathname} pathname={pathname} />
         <main className="page-content" data-page={pathname}>{children}</main>
         {footer}
       </div>

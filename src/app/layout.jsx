@@ -1,4 +1,5 @@
 import './globals.css'
+import './motion.css'
 import Shell from '@/components/Shell'
 import Footer from '@/components/Footer'
 import { getDirectory } from '@/lib/data'

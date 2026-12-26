@@ -3,6 +3,7 @@ import { getDirectory } from '@/lib/data'
 import { ACCESS_CATEGORIES, getAccessCounts } from '@/lib/access'
 import HeroSearch from '@/components/HeroSearch'
 import HeroVisual from '@/components/HeroVisual'
+import LandingScenes from '@/components/LandingScenes'
 
 export const dynamic = 'force-static'
 
@@ -76,8 +77,8 @@ export default function HomePage() {
               <span className="grad-text">Get your own key.</span>
             </h1>
             <p className="lead">
-              Browse paid and key-required services without signing in, then create a unique
-              smartoai.apis key for your account. No shared credentials, no third-party key gallery.
+              Browse key-free, paid and credential-required services without signing in, then
+              create a unique smartoai.apis key for your account. No shared credentials, no third-party key gallery.
             </p>
 
             <HeroSearch />
@@ -135,6 +136,8 @@ export default function HomePage() {
           <p className="catalog-note">Billing and free labels are text signals from indexed descriptions, not verified prices or plans.</p>
         </div>
       </section>
+
+      <LandingScenes />
 
       <section className="section tint-violet">
         <div className="container">

@@ -1,3 +1,5 @@
+import Scene3D from './Scene3D'
+
 /**
  * Decorative, dependency-free 3D index. CSS scroll timelines tilt the scene;
  * the idle turn is disabled for reduced-motion users and unsupported engines.
@@ -6,6 +8,7 @@ export default function HeroVisual({ count = 0 }) {
   return (
     <div className="hero-visual" aria-hidden="true">
       <div className="hero-3d-scene">
+        <Scene3D variant="hero" compact className="hero-scene-3d" />
         <div className="hero-3d-scroll">
           <div className="hero-3d-turn">
             <div className="hero-3d-axis hero-axis-x" />
